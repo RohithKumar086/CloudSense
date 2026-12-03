@@ -1,0 +1,44 @@
+{
+  "before": {
+    "Ac": 221,
+    "As": 188,
+    "Cb": 242,
+    "Cc": 268,
+    "Ci": 139,
+    "Cs": 287,
+    "Ct": 200,
+    "Cu": 182,
+    "Ns": 274,
+    "Sc": 340,
+    "St": 202
+  },
+  "after": {
+    "Ac": 219,
+    "As": 185,
+    "Cb": 236,
+    "Cc": 265,
+    "Ci": 139,
+    "Cs": 286,
+    "Ct": 200,
+    "Cu": 177,
+    "Ns": 274,
+    "Sc": 340,
+    "St": 202
+  },
+  "duplicates_removed": 14,
+  "images_dropped_for_label_conflict": 6,
+  "conflicting_groups": [
+    [
+      "Ac/Ac-N186.jpg",
+      "As/As-N139.jpg"
+    ],
+    [
+      "Ac/Ac-N202.jpg",
+      "As/As-N175.jpg"
+    ],
+    [
+      "Cc/Cc-N179.jpg",
+      "Cs/Cs-N244.jpg"
+    ]
+  ]
+}

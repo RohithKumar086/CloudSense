@@ -1,0 +1,111 @@
+{
+  "arch": "vit_tiny_patch16_224",
+  "classes": [
+    "A-Clear Sky",
+    "B-Patterned Clouds",
+    "C-Thin White Clouds",
+    "D-Thick White Clouds",
+    "E-Thick Dark Clouds",
+    "F-Veil Clouds"
+  ],
+  "split_sizes": {
+    "train": 1444,
+    "val": 310,
+    "test": 310
+  },
+  "img_size": 128,
+  "epochs": 15,
+  "params_m": 5.50023,
+  "train_seconds": 421.2171981334686,
+  "best_val_macro_f1": 0.8613670284694138,
+  "test_acc": 0.8709677419354839,
+  "test_macro_f1": 0.8714655006703925,
+  "confusion_matrix": [
+    [
+      49,
+      0,
+      3,
+      1,
+      0,
+      0
+    ],
+    [
+      3,
+      40,
+      1,
+      4,
+      0,
+      4
+    ],
+    [
+      0,
+      3,
+      45,
+      1,
+      0,
+      0
+    ],
+    [
+      0,
+      2,
+      7,
+      43,
+      0,
+      1
+    ],
+    [
+      0,
+      3,
+      0,
+      0,
+      49,
+      0
+    ],
+    [
+      0,
+      3,
+      0,
+      4,
+      0,
+      44
+    ]
+  ],
+  "per_class": {
+    "A-Clear Sky": {
+      "precision": 0.9423076923076923,
+      "recall": 0.9245283018867925,
+      "f1-score": 0.9333333333333333,
+      "support": 53.0
+    },
+    "B-Patterned Clouds": {
+      "precision": 0.7843137254901961,
+      "recall": 0.7692307692307693,
+      "f1-score": 0.7766990291262136,
+      "support": 52.0
+    },
+    "C-Thin White Clouds": {
+      "precision": 0.8035714285714286,
+      "recall": 0.9183673469387755,
+      "f1-score": 0.8571428571428571,
+      "support": 49.0
+    },
+    "D-Thick White Clouds": {
+      "precision": 0.8113207547169812,
+      "recall": 0.8113207547169812,
+      "f1-score": 0.8113207547169812,
+      "support": 53.0
+    },
+    "E-Thick Dark Clouds": {
+      "precision": 1.0,
+      "recall": 0.9423076923076923,
+      "f1-score": 0.9702970297029703,
+      "support": 52.0
+    },
+    "F-Veil Clouds": {
+      "precision": 0.8979591836734694,
+      "recall": 0.8627450980392157,
+      "f1-score": 0.88,
+      "support": 51.0
+    }
+  }
+}

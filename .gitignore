@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
+
+# datasets and training output stay local (copy summary files into results/ if you want them in git)
+data/
+raw/
+runs/
+smoke_out/
+*.pt
