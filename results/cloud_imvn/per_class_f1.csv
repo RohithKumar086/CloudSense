@@ -1,0 +1,7 @@
+,mobilenetv2_100,vit_small_patch16_224
+A-Clear Sky,0.9796,0.9388
+B-Patterned Clouds,0.902,0.7333
+C-Thin White Clouds,0.8172,0.8235
+D-Thick White Clouds,0.8367,0.7358
+E-Thick Dark Clouds,1.0,0.9796
+F-Veil Clouds,0.9697,0.9167

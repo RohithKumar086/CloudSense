@@ -1,5 +1,5 @@
 {
-  "arch": "resnet18",
+  "arch": "mobilenetv2_100",
   "classes": [
     "A-Clear Sky",
     "B-Patterned Clouds",
@@ -11,45 +11,56 @@
   "split_sizes": {
     "train": 1474,
     "val": 295,
-    "test": 295
+    "test": 295,
+    "train_class_counts": [
+      249,
+      247,
+      237,
+      250,
+      247,
+      244
+    ]
   },
   "img_size": 128,
   "epochs": 15,
-  "params_m": 11.17959,
-  "train_seconds": 571.0086081027985,
-  "best_val_macro_f1": 0.9556530118692877,
-  "test_acc": 0.9491525423728814,
-  "test_macro_f1": 0.9489941077441076,
+  "dropout": 0.3,
+  "class_weighted_loss": true,
+  "pretrained": false,
+  "params_m": 2.231558,
+  "train_seconds": 695.2031562328339,
+  "best_val_macro_f1": 0.8814593718729057,
+  "test_acc": 0.9186440677966101,
+  "test_macro_f1": 0.9175314309497016,
   "confusion_matrix": [
     [
-      49,
+      48,
       0,
       0,
       1,
+      0,
+      1
+    ],
+    [
+      0,
+      46,
+      1,
+      2,
       0,
       0
     ],
     [
       0,
-      49,
-      0,
-      0,
-      0,
-      0
-    ],
-    [
-      0,
-      1,
-      43,
+      6,
+      38,
       3,
       0,
       0
     ],
     [
       0,
-      0,
-      6,
-      43,
+      1,
+      7,
+      41,
       0,
       1
     ],
@@ -65,34 +76,34 @@
       0,
       0,
       0,
-      3,
+      1,
       0,
-      46
+      48
     ]
   ],
   "per_class": {
     "A-Clear Sky": {
       "precision": 1.0,
-      "recall": 0.98,
-      "f1-score": 0.98989898989899,
+      "recall": 0.96,
+      "f1-score": 0.9795918367346939,
       "support": 50.0
     },
     "B-Patterned Clouds": {
-      "precision": 0.98,
-      "recall": 1.0,
-      "f1-score": 0.98989898989899,
+      "precision": 0.8679245283018868,
+      "recall": 0.9387755102040817,
+      "f1-score": 0.9019607843137255,
       "support": 49.0
     },
     "C-Thin White Clouds": {
-      "precision": 0.8775510204081632,
-      "recall": 0.9148936170212766,
-      "f1-score": 0.8958333333333334,
+      "precision": 0.8260869565217391,
+      "recall": 0.8085106382978723,
+      "f1-score": 0.8172043010752689,
       "support": 47.0
     },
     "D-Thick White Clouds": {
-      "precision": 0.86,
-      "recall": 0.86,
-      "f1-score": 0.86,
+      "precision": 0.8541666666666666,
+      "recall": 0.82,
+      "f1-score": 0.8367346938775511,
       "support": 50.0
     },
     "E-Thick Dark Clouds": {
@@ -102,9 +113,9 @@
       "support": 50.0
     },
     "F-Veil Clouds": {
-      "precision": 0.9787234042553191,
-      "recall": 0.9387755102040817,
-      "f1-score": 0.9583333333333334,
+      "precision": 0.96,
+      "recall": 0.9795918367346939,
+      "f1-score": 0.9696969696969697,
       "support": 49.0
     }
   }

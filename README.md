@@ -1,147 +1,160 @@
 # CloudSense
 
-Point it at a ground-level photo of the sky and it tells you:
+Cloud type, sky coverage and cloud build-up from ground-level sky photos, with Grad-CAM explanations.
+The code follows the Review 1 design (Slides 6, 8, 9 and 10) module for module.
 
-1. **Cloud type** (cirrus, cumulus, cumulonimbus, ...) - CNN classifier
-2. **Cloud coverage** (% of sky and oktas, 0-8) - colour-based, no training needed
-3. **Build-up check** - from a time-lapse, is the sky clearing / steady / building? - LSTM
-4. **CNN vs Vision Transformer** comparison on the same test images, with a fair read-out
+| Module | What it does | Model (as on Slide 9) | Code |
+|---|---|---|---|
+| **A** cloud type | sky photo -> one of 6 cloud classes | MobileNetV2 (ImageNet weights) -> global avg pool 1280-d -> dropout 0.3 -> Linear(1280, 6), class-weighted loss | `train.py`, `models.py` |
+| **B** sky coverage | pixel-wise cloud mask -> coverage % and oktas | U-Net, input 3x256x256, 4 down blocks (32 -> 256, then 512) + 4 up blocks with skips, sigmoid mask, BCE + Dice loss | `segmentation.py` |
+| **C** build-up | 8 consecutive frames -> building / steady / clearing | each frame = A's 1280-d embedding + B's coverage/100 = 1281-d -> Linear(1281, 128) + ReLU -> 2-layer LSTM (hidden 128, dropout 0.2) -> Linear(128, 3) | `buildup.py` |
+| **D** ViT comparison | same input, classes and splits as A | ViT-Small/16: 196 patch tokens + CLS, 12 layers, 6 heads, embedding 384 -> Linear(384, 6), class-weighted loss | `compare.py` |
+| Explainability | where the model looked | Grad-CAM on the last conv layer (MobileNetV2 `conv_head`, 7x7x1280); last block's tokens for the ViT | `gradcam.py` |
+
+Coverage = % of valid sky pixels whose U-Net probability is at or above 0.5. Until a U-Net is trained, the app falls
+back to a colour threshold (NRBR + Otsu), which only works on photos that are almost all sky.
+
+## Architecture (Slides 8 and 9)
+
+```
+Online inference:   photo / frames -> Preprocessor -> InferenceService -> Model layer (A, B, C, D)
+                                                          |-> GradCamExplainer, HintLookup -> result
+Offline training:   dataset store -> train A-D, evaluate, keep the best -> ModelRegistry (runs/registry.json) + config.yaml
+```
+
+| Class (Slide 9, Fig. 3) | Methods | File |
+|---|---|---|
+| `DemoApp` | `run(photo or frames)` | `app.py` (Streamlit) |
+| `InferenceService` | `predict_image(photo)`, `predict_sequence(frames)`, `model_info()` | `cloudsense/inference.py` |
+| `Preprocessor` | `to_tensor(photo, size)` | `cloudsense/inference.py` |
+| `TypeClassifier` | `classify(x) -> probs`, `embed(x) -> 1280-d`, backend CNN or ViT | `cloudsense/inference.py` |
+| `CoverageEstimator` | `segment(x) -> mask`, `coverage(mask) -> %` | `cloudsense/inference.py` |
+| `BuildUpTracker` | `predict(frames) -> trend` (uses embed + coverage) | `cloudsense/inference.py` |
+| `GradCamExplainer` | `explain(model, x, cls) -> heat map overlay` | `cloudsense/gradcam.py` |
+| `HintLookup` | `hint(type, trend) -> text` | `cloudsense/inference.py` |
+| `ModelRegistry` | `load(name) -> model` | `cloudsense/registry.py` |
+
+All settings live in `config.yaml`; any command-line flag overrides it. Every training script records its best
+checkpoint in `runs/registry.json`, and `InferenceService` loads models from there, so the app needs no paths.
 
 ## 1. Setup (Windows / PowerShell)
 
 ```powershell
-cd cloudsense
+git clone https://github.com/RohithKumar086/CloudSense.git
+cd CloudSense
 python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
 python smoke_test.py
 ```
 
-`smoke_test.py` builds a tiny fake-sky dataset and runs every step end to end (offline, about a minute on CPU).
-If it prints `ALL STEPS PASSED`, your install is good. Its accuracy numbers mean nothing for real clouds.
+`smoke_test.py` builds tiny fake-sky datasets and runs every module end to end (offline, a few minutes on CPU).
+`ALL STEPS PASSED` means your install works. Its accuracy numbers mean nothing for real clouds.
 
-The default PyTorch wheel on Windows is CPU-only. That is fine for resnet18 / vit-tiny on a few thousand
-images (minutes per epoch). For a GPU, install the CUDA build from pytorch.org first.
+PyTorch on Windows installs CPU-only by default. For an NVIDIA GPU, install the CUDA build from pytorch.org first.
 
-## 2. Datasets
+## 2. Datasets (Slide 10)
 
-| What | Dataset | Notes |
+| Module | Dataset | Layout |
 |---|---|---|
-| Cloud type (needed) | **CCSN** - 2,543 images, 256x256, 11 classes (Ac, As, Cb, Cc, Ci, Cs, Ct, Cu, Ns, Sc, St) | Best fit. The authors' GitHub page (`upuil/CCSN-Database`) says you fill in a form to get the download instructions. Cite Zhang et al. 2018, *CloudNet*, GRL. |
-| Cloud type (quick start) | **SWIMCAT** - 784 images, 125x125, 5 classes (clear, patterned, thick dark, thick white, veil) | Small and easy; good for a first run. **SWIMCAT-ext** (2,100 images, 6 classes) is on Mendeley Data, DOI 10.17632/vwdd9grvdp.1 |
-| Coverage check (optional) | **SWIMSEG** - 1,013 sky images with binary cloud masks | Lets you measure the coverage error on real photos (see below) |
-| Build-up LSTM | Your own time-lapse | A phone or webcam pointed at the sky works. No labels needed. |
+| A, D | **Cloud-ImVN 1.0** (`Cloud-ImVN_1_0.rar`, inner folder `Swimcat-extend`) - 2,100 images, 6 classes: clear sky, patterned, thin white, thick white, thick dark, veil | one folder per class |
+| A, D (optional) | **CCSN** - 2,543 images, 11 classes | one folder per class |
+| B | **SWIMSEG** - 1,013 sky images + binary cloud masks (download link in the CloudSegNet repo README) | `data/SWIMSEG/images/*.png` + `data/SWIMSEG/GTmaps/*_GT.png` |
+| C | your own Bengaluru time-lapse (phone or webcam pointed at the sky) | `data/seqs/<day>/frame_00001.jpg ...` |
 
-Put the type dataset in **one folder per class**, then clean it (removes exact duplicate images, which would
-otherwise leak between train and test, and images filed under two different classes):
+Clean the classification data first. It removes exact duplicates (which leak between train and test) and pictures
+filed under two classes:
 
 ```powershell
-python -m cloudsense.prepare --src raw/CCSN_v2 --out data/CCSN
-python -m cloudsense.prepare --src raw/Swimcat-extend --out data/SWIMCAT_ext   # optional second dataset
+python -m cloudsense.prepare --src raw/Swimcat-extend --out data/Cloud-ImVN
+python -m cloudsense.prepare --src raw/CCSN_v2 --out data/CCSN              # optional
 ```
 
-On the copies we checked: CCSN 2,543 -> 2,523 images (14 duplicates, plus 3 pairs where the same picture is labelled
-as two classes: Ac/As, Ac/As, Cc/Cs); SWIMCAT-ext 2,100 -> 2,064 (36 duplicates). Near-duplicates are not detected.
+Cloud-ImVN 2,100 -> 2,064 images (36 duplicates). CCSN 2,543 -> 2,523 (14 duplicates, 3 conflicting pairs).
+About half of Cloud-ImVN is near-copies of other images (same photo re-cropped or re-coloured), so the split is
+group-aware by default (`data.group_split` in `config.yaml`): all copies of a photo stay on the same side.
 
 ## 3. Run it
 
 ```powershell
-# train (ImageNet-pretrained by default; first run downloads weights)
-python -m cloudsense.train --data data/CCSN --model cnn --epochs 15 --group-split   # -> runs/cnn/
-python -m cloudsense.train --data data/CCSN --model vit --epochs 15 --group-split   # -> runs/vit/
+# Module B - U-Net (needs SWIMSEG in data/SWIMSEG)
+python -m cloudsense.segmentation train
 
-# CNN vs ViT on the identical test split -> runs/compare/comparison.md / .png / .csv
-python -m cloudsense.compare --data data/CCSN --models cnn vit --epochs 15 --group-split
+# Modules A + D - MobileNetV2 and ViT-Small on the same split, plus the comparison report
+python -m cloudsense.compare                     # -> runs/mobilenetv2, runs/vit-small, runs/compare/
+#   or one at a time:  python -m cloudsense.train   /   python -m cloudsense.train --model vit-small
 
-# one photo: type + coverage + hint
-python -m cloudsense.predict photo.jpg --ckpt runs/cnn/best.pt
-
-# coverage only (no model needed), saves a red-overlay image
-python -m cloudsense.coverage run photo.jpg --out-dir outputs
-python -m cloudsense.coverage validate --images-dir swimseg/images --masks-dir swimseg/GTmaps
-
-# time-lapse build-up
+# Module C - build-up LSTM (uses the registered MobileNetV2 + U-Net for its features)
 python -m cloudsense.buildup frames --video sky.mp4 --every-sec 30 --out data/seqs/day1
-python -m cloudsense.buildup train  --data data/seqs --clf runs/cnn/best.pt --out runs/buildup
-python -m cloudsense.buildup predict --frames data/seqs/day1 --model runs/buildup/buildup.pt
+python -m cloudsense.buildup train --data data/seqs
 
-# demo app
-streamlit run app.py
+# Use it
+python -m cloudsense.predict photo.jpg --out-dir outputs        # type, coverage, hint, Grad-CAM image
+python -m cloudsense.predict photo.jpg --backend vit            # same with the ViT
+python -m cloudsense.gradcam photo.jpg --ckpt runs/mobilenetv2/best.pt
+python -m cloudsense.registry                                   # what is trained and registered
+streamlit run app.py                                            # demo app
 ```
 
-Other models: `--model effnet`, `vit-small`, or any [timm](https://github.com/huggingface/pytorch-image-models) name.
-Smaller GPU/CPU: `--img-size 160 --batch-size 16`.
+Always run modules as `python -m cloudsense.<name>` from the project folder.
+Slow CPU? Add `--img-size 160 --batch-size 16` to `train` / `compare`, or lower `epochs` in `config.yaml`.
 
-## 4. How it works (short)
+## 4. Results so far
 
-- **Classifier** - timm models, pretrained then fine-tuned. Augmentation avoids hue jitter and vertical flips
-  because colour and "up" matter for clouds. The best epoch is picked on validation macro-F1; the test split is
-  used once, at the end.
-- **Coverage** - clear sky is much bluer than red, clouds are white/grey. NRBR = (B-R)/(B+R) per pixel, split with
-  Otsu's threshold (capped so a still-blue pixel is never cloud; fixed fallback when the image has only one kind
-  of pixel). Use `--fisheye` for all-sky cameras. **It only suits images that are (nearly) all sky** - see section 5.
-- **Build-up** - per frame: coverage, blue-ness, brightness (+ optional CNN type probabilities). LSTM looks at the
-  last 8 frames and says whether coverage 4 frames later will be up / down / flat by more than `--delta`.
-  Labels come from the time-lapse itself. Validation is never shuffled and is compared against two dumb baselines.
-- **Compare** - same split for every model, 95% bootstrap interval on accuracy, McNemar test on the disagreements.
+Trained in a CPU-only cloud workspace that **could not download ImageNet weights**, so both models below were
+trained **from scratch at 128 px for 15 epochs** (everything else as in `config.yaml`: dropout 0.3, class-weighted
+loss, group-aware split). On your machine `pretrained: true` applies, which should raise both scores, the ViT's most.
+Re-run `python -m cloudsense.compare` and use those numbers for the report. Files are in `results/cloud_imvn/`.
 
-## 5. Results so far (real data, trained in a CPU-only cloud workspace)
+**Modules A vs D on Cloud-ImVN (6 classes, 2,064 images, 295 test images, group-aware split)**
 
-**Read this first:** the workspace had no GPU and could not download ImageNet weights, so every model below was
-trained **from scratch at 128 px**, 25 epochs (CCSN) / 15 epochs (SWIMCAT-ext). That is a floor, not what you will get
-on your machine, where `train`/`compare` start from pretrained weights by default. Expect CCSN to improve a lot;
-re-run `compare` there and use those numbers in your report. Files for each run are in `results/`.
+| model | test acc (95% CI) | macro-F1 | params | CPU ms/img |
+|---|---|---|---|---|
+| MobileNetV2 (A) | **91.9%** (88.5-94.9) | 0.918 | 2.2M | 8 |
+| ViT-Small/16 (D) | 85.4% (81.4-89.5) | 0.855 | 21.6M | 27 |
 
-| dataset (after cleaning) | split | test images | CNN (resnet18) | ViT (vit-tiny) | CNN vs ViT |
-|---|---|---|---|---|---|
-| CCSN, 11 classes (2,523 imgs) | stratified | 379 | 38.0% (33.0-42.7) | 37.2% (32.5-42.2) | tied (McNemar p = 0.84) |
-| SWIMCAT-ext, 6 classes (2,064 imgs) | stratified | 310 | 97.1% | 87.1% | CNN better (p < 0.001) |
-| SWIMCAT-ext, 6 classes | **group-aware** | 295 | **94.9%** (92.2-97.3) | **85.1%** (80.7-89.2) | CNN better (p < 0.001) |
+MobileNetV2 was right on 29 images the ViT missed, the ViT on 10 the CNN missed (McNemar p = 0.003), so the gap is
+real at this test size. Without pretraining that is expected: ViTs need pretraining far more than CNNs. Hardest
+classes for both: thin white and thick white clouds (`results/cloud_imvn/*_confusion_matrix.png`).
 
-What to take from it:
+Grad-CAM on the trained MobileNetV2: `results/figures/gradcam_mobilenetv2.png`. The heat sits on the cloud bodies
+for patterned, thin white and thick dark clouds.
 
-- **CCSN from scratch is weak (~38%)** - 1.7k training images is too few without pretraining. Errors are the classic
-  look-alikes (Ns vs Sc, St vs Sc, Ac vs Cc); see `results/ccsn/cnn_confusion_matrix.png`.
-- **SWIMCAT-ext is easy, and partly memorised.** 52% of its images (1,076 of 2,064) share a photo with at least one
-  other image - only about 1,490 distinct photos - the same photo re-cropped or re-coloured (`results/figures/swimcat_ext_near_duplicates.png`). With a normal random
-  split these leak from train to test, so the honest number is the **group-aware** row (`--group-split`), about 2
-  points lower here. Report that one.
-- **"CNN beats ViT" here is mostly a no-pretraining effect.** ViTs need pretraining far more than CNNs. On CCSN
-  they tie; do not generalise the SWIMCAT gap. Re-run `compare` with pretrained weights for the real comparison.
-- CCSN may leak a little too: by a coarse image hash, up to 4% of test images have an identical twin in train and up to
-  9% a close one (the coarse hash over-counts plain skies, so treat these as upper bounds). Small next to a 38%
-  score, but use `--group-split` for the final CCSN run too.
+**Module B (U-Net)** and **Module C (LSTM)**: implemented and tested end to end on synthetic data only. No real
+numbers yet - they need SWIMSEG masks and a real time-lapse (section 5).
 
-## 6. Things to be upfront about in your report
+## 5. Things to be upfront about in your report
 
-- **Coverage % is not reliable on ordinary photos.** Checked by eye on real CCSN images
-  (`results/figures/coverage_real_photos.png`): ground, sea, trees and
-  buildings get counted as cloud, black-and-white photos read as 100%, and thin contrails and dark storm clouds are
-  under-counted. It does work on sky-only images (a lone white cumulus on blue read ~20%, which looks right). On
-  synthetic skies the error is about 1 percentage point, but that only proves the code, not real accuracy. CCSN has no
-  masks, so there is no real number yet: run `validate` on SWIMSEG (images + masks) and report that. For photos with a
-  horizon you need a trained segmentation model (CloudSegNet-style, trained on SWIMSEG). The CloudSegNet GitHub repo
-  is code only; its README links to the SWIMSEG / SWINSEG downloads.
-- CCSN is small (2.5k images): expect noisy test scores and a CNN/ViT gap that may sit inside the noise.
-  `compare` tells you when that is the case.
-- Public cloud datasets contain duplicates and label conflicts (CCSN: 3 pictures filed under two classes). Always run
-  `prepare` first and use `--group-split`.
-- The build-up LSTM has only been run on synthetic time-lapses (where it beat the two baselines on held-out sequences,
-  but not in the tiny smoke test). It has not seen a real time-lapse yet.
-- The build-up labels are defined from measured coverage, so this is "will coverage rise?", not "will it rain?".
-  The weather hints in `predict.py` are rules of thumb, not a forecast.
-- `cloudsense/synthetic.py` is for testing and demos only. Do not train the real model on it.
+- **Module B has not been trained on real masks yet.** The U-Net code is tested only on synthetic skies (where its
+  masks match the truth closely, which proves the code, not real accuracy). Train it on SWIMSEG and report test
+  IoU, Dice and coverage error from `runs/unet/metrics.json`. Until then the app uses the colour-threshold fallback,
+  which counts ground, trees and sea as cloud and reads black-and-white photos as 100%
+  (`results/figures/coverage_real_photos.png`).
+- **Module C has only seen synthetic time-lapses.** Its score must be compared with the two baselines it prints
+  ("always steady" and "extend the recent trend"); if it doesn't beat them, say so. Its labels mean "will coverage
+  rise?", not "will it rain?".
+- The weather hints are rules of thumb, not a forecast.
+- `cloudsense/synthetic.py` is for tests and demos only. Do not train the real models on it.
 
 ## Layout
 
 ```
+config.yaml                 all settings
+app.py                      DemoApp (Streamlit)
 cloudsense/
-  data.py      loaders, splits, near-dup groups  models.py    timm model zoo + checkpoints
-  prepare.py   remove duplicates/label conflicts train.py     classifier training
-  compare.py   CNN vs ViT report                 coverage.py  coverage %, oktas, validate
-  buildup.py   time-lapse LSTM                   predict.py   one photo -> everything
-  synthetic.py fake skies for tests
-app.py         Streamlit demo
-smoke_test.py  end-to-end install check
-results/       reports, confusion matrices and figures from the runs above
+  inference.py              InferenceService, Preprocessor, TypeClassifier, CoverageEstimator, BuildUpTracker, HintLookup
+  registry.py               ModelRegistry (runs/registry.json)
+  config.py                 reads config.yaml
+  data.py                   loaders, stratified / group-aware splits
+  models.py                 MobileNetV2 / ViT-Small via timm, checkpoints
+  train.py                  Module A (and the ViT for D)
+  compare.py                Module D report: same split, 95% CI, McNemar test
+  segmentation.py           Module B U-Net
+  coverage.py               coverage % / oktas, colour-threshold fallback, validation
+  buildup.py                Module C LSTM
+  gradcam.py                GradCamExplainer
+  prepare.py                duplicate / label-conflict cleaning
+  synthetic.py              fake skies for tests
+smoke_test.py               end-to-end install check
+results/                    reports and figures from the runs in section 4
 ```

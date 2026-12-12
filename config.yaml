@@ -1,0 +1,64 @@
+# CloudSense settings. Every script reads this file; a command-line flag overrides the value here.
+
+data:
+  dir: data/Cloud-ImVN         # one sub-folder per class (6 classes for Cloud-ImVN, 11 for CCSN)
+  img_size: 224
+  val_frac: 0.15
+  test_frac: 0.15
+  group_split: true            # keep near-duplicate photos on one side of the split
+  seed: 42
+  workers: 0                   # keep 0 on Windows
+
+# Module A - cloud type CNN
+classifier:
+  model: mobilenetv2           # MobileNetV2 (1280-d features). Any timm name also works.
+  pretrained: true             # ImageNet weights
+  dropout: 0.3
+  class_weighted_loss: true    # weight = n_samples / (n_classes * n_class_samples)
+  label_smoothing: 0.0
+  epochs: 15
+  batch_size: 32
+  lr: 0.0003
+  weight_decay: 0.01
+
+# Module D - Vision Transformer for the comparison
+vit:
+  model: vit-small             # ViT-Small/16, 384-d embedding
+
+# Module B - sky coverage U-Net
+segmentation:
+  data_dir: data/SWIMSEG       # images/ + GTmaps/ (white = cloud)
+  img_size: 256                # input 3 x 256 x 256
+  base_channels: 32            # 32 -> 64 -> 128 -> 256, bottleneck 512
+  depth: 4                     # 4 down blocks + 4 up blocks
+  bce_weight: 0.5              # loss = bce_weight * BCE + (1 - bce_weight) * Dice
+  epochs: 40
+  batch_size: 8
+  lr: 0.001
+  val_frac: 0.15
+  test_frac: 0.15
+
+# Module C - build-up LSTM
+buildup:
+  win: 8                       # frames the LSTM looks at
+  horizon: 4                   # frames ahead to judge
+  delta: 0.10                  # coverage change (0-1) that counts as building / clearing
+  proj_dim: 128                # Linear(1281 -> 128)
+  hidden: 128
+  num_layers: 2
+  dropout: 0.2
+  epochs: 80
+  lr: 0.003
+  val_frac: 0.3
+
+# InferenceService
+inference:
+  backend: cnn                 # cnn = Module A (MobileNetV2), vit = Module D (ViT-Small)
+
+# Explainability
+gradcam:
+  alpha: 0.45                  # heat-map opacity on the overlay
+
+# Where trained models are recorded (runs/registry.json)
+registry:
+  dir: runs

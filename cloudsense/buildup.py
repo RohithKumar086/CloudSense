@@ -1,22 +1,23 @@
-"""Time-lapse build-up check with an LSTM.
+"""Module C - time-lapse build-up check with an LSTM.
 
-Plain-language: feed the LSTM the last `win` frames of a sky time-lapse (as simple numbers per frame: cloud
-coverage, blue-ness, brightness and - optionally - the CNN's cloud-type probabilities). It answers:
-"in `horizon` frames, will the sky be clearing / steady / building?"
+Per frame, a 1281-d feature vector = MobileNetV2 embedding (1280-d, from the trained Module A classifier)
++ cloud coverage (1 number, from the U-Net if one is registered, else the colour threshold).
 
-The labels need NO manual annotation: they come from the time-lapse itself (coverage at frame t+horizon minus
-coverage now, compared against --delta). So any ordered folder of frames works.
+    window of `win` frames (win x 1281) -> Linear(1281, 128) + ReLU -> 2-layer LSTM (hidden 128)
+    -> Dropout -> Linear(128, 3) -> clearing / steady / building, `horizon` frames ahead
 
-Folder layout for training: either one folder of frames, or a folder of sub-folders (one per sequence/day).
-Frames are ordered by file name (frame_001.jpg, frame_002.jpg ...), spaced evenly in time.
+Labels need NO manual annotation: they come from the time-lapse itself (coverage at frame t+horizon minus coverage
+now, compared against `delta`). Any ordered folder of frames works.
 
-    python -m cloudsense.buildup frames  --video sky.mp4 --every-sec 30 --out data/day1
-    python -m cloudsense.buildup train   --data data/seqs --clf runs/cnn/best.pt --out runs/buildup
-    python -m cloudsense.buildup predict --frames some_folder --model runs/buildup/buildup.pt
+Folder layout: one folder of frames, or a folder of sub-folders (one per sequence/day), ordered by file name.
 
-Honest scoring: with 4+ sequences the last ~30% of them are held out entirely (a "new day"); with fewer, val windows come
-from the LATER part of each sequence. Nothing is shuffled, and the LSTM is compared with two dumb baselines ("always
-steady" and "extend the recent coverage trend"). If it can't beat those, it isn't adding value.
+    python -m cloudsense.buildup frames  --video sky.mp4 --every-sec 30 --out data/seqs/day1
+    python -m cloudsense.buildup train   --data data/seqs            # classifier/U-Net taken from the registry
+    python -m cloudsense.buildup predict --frames data/seqs/day1
+
+Honest scoring: with 4+ sequences the last ~30% of them are held out entirely (a "new day"); with fewer, val windows
+come from the LATER part of each sequence. Nothing is shuffled, and the LSTM is compared with two dumb baselines
+("always steady" and "extend the recent coverage trend"). If it can't beat those, it isn't adding value.
 """
 import argparse
 import json
@@ -29,9 +30,11 @@ import torch.nn as nn
 from PIL import Image
 from sklearn.metrics import f1_score
 
-from .coverage import cloud_mask, load_rgb, nrbr
+from .config import load_config, pick
+from .coverage import analyze_coverage
 from .data import eval_tf
-from .models import load_checkpoint, pick_device
+from .models import embed, load_checkpoint, pick_device
+from .registry import ModelRegistry
 
 LABELS = ["clearing", "steady", "building"]
 IMG_EXT = {".jpg", ".jpeg", ".png", ".bmp"}
@@ -63,8 +66,7 @@ def extract_frames(video, out, every_sec=30.0):
     out.mkdir(parents=True, exist_ok=True)
     i = saved = 0
     while True:
-        ok = cap.grab()
-        if not ok:
+        if not cap.grab():
             break
         if i % step == 0:
             ok, frame = cap.retrieve()
@@ -77,32 +79,31 @@ def extract_frames(video, out, every_sec=30.0):
 
 
 # ---------- features ----------
-def frame_stats(rgb, fisheye=False):
-    mask, sky, _ = cloud_mask(rgb, "otsu", fisheye)
-    v = nrbr(rgb)[sky]
-    gray = rgb.mean(2)[sky] / 255.0
-    return [mask.sum() / max(sky.sum(), 1), v.mean(), v.std(), gray.mean()]
+class FrameFeaturizer:
+    """frame -> [1280-d MobileNetV2 embedding, coverage]  (1281-d)."""
 
+    def __init__(self, clf_path, seg_path=None, fisheye=False, device=None):
+        if not clf_path or not Path(clf_path).exists():
+            raise SystemExit("Module C needs the trained classifier for its embeddings: train Module A first "
+                             "(python -m cloudsense.train) or pass --clf runs/mobilenetv2/best.pt")
+        self.dev = pick_device(device)
+        self.clf, meta = load_checkpoint(clf_path, self.dev)
+        self.tf = eval_tf(meta["img_size"])
+        self.seg = None
+        if seg_path and Path(seg_path).exists():
+            from .segmentation import Segmenter
+            self.seg = Segmenter(seg_path, device)
+        self.fisheye = fisheye
 
-@torch.no_grad()
-def _clf_probs(paths, clf, meta, device, bs=32):
-    tf = eval_tf(meta["img_size"])
-    out = []
-    for i in range(0, len(paths), bs):
-        x = torch.stack([tf(Image.open(p).convert("RGB")) for p in paths[i:i + bs]]).to(device)
-        out.append(torch.softmax(clf(x), 1).cpu().numpy())
-    return np.concatenate(out)
-
-
-def featurize(paths, clf_path=None, fisheye=False, device=None):
-    """Return (T x D features, T coverage). Column 0 is always coverage."""
-    stats = np.array([frame_stats(load_rgb(p), fisheye) for p in paths], dtype=np.float32)
-    feats = stats
-    if clf_path:
-        dev = pick_device(device)
-        clf, meta = load_checkpoint(clf_path, dev)
-        feats = np.concatenate([stats, _clf_probs(paths, clf, meta, dev)], axis=1).astype(np.float32)
-    return feats, stats[:, 0].copy()
+    @torch.no_grad()
+    def __call__(self, paths, bs=32):
+        embs = []
+        for i in range(0, len(paths), bs):
+            x = torch.stack([self.tf(Image.open(p).convert("RGB")) for p in paths[i:i + bs]]).to(self.dev)
+            embs.append(embed(self.clf, x).cpu().numpy())
+        cov = np.array([analyze_coverage(p, fisheye=self.fisheye, segmenter=self.seg)["coverage"] for p in paths],
+                       dtype=np.float32)
+        return np.concatenate([np.concatenate(embs), cov[:, None]], axis=1).astype(np.float32), cov
 
 
 def make_windows(feats, cov, win, horizon, delta):
@@ -116,19 +117,21 @@ def make_windows(feats, cov, win, horizon, delta):
 
 # ---------- model ----------
 class BuildupLSTM(nn.Module):
-    def __init__(self, in_dim, hidden=64, n_cls=3, dropout=0.2):
+    def __init__(self, in_dim=1281, proj_dim=128, hidden=128, num_layers=2, dropout=0.2, n_cls=3):
         super().__init__()
-        self.lstm = nn.LSTM(in_dim, hidden, batch_first=True)
+        self.proj = nn.Sequential(nn.Linear(in_dim, proj_dim), nn.ReLU())
+        self.lstm = nn.LSTM(proj_dim, hidden, num_layers=num_layers, batch_first=True,
+                            dropout=dropout if num_layers > 1 else 0.0)
         self.drop = nn.Dropout(dropout)
         self.fc = nn.Linear(hidden, n_cls)
 
     def forward(self, x):
-        _, (h, _) = self.lstm(x)
+        _, (h, _) = self.lstm(self.proj(x))
         return self.fc(self.drop(h[-1]))
 
 
 def _trend_baseline(X_raw, horizon, delta):
-    cov = X_raw[:, :, 0]
+    cov = X_raw[:, :, -1]                       # coverage is the last feature
     k = min(4, cov.shape[1])
     slope = (cov[:, -1] - cov[:, -k]) / max(k - 1, 1)
     d = slope * horizon
@@ -140,15 +143,19 @@ def _scores(y, p):
 
 
 # ---------- train / predict ----------
-def train_buildup(data, out="runs/buildup", clf=None, win=8, horizon=4, delta=0.10, epochs=80,
-                  lr=3e-3, hidden=64, val_frac=0.3, fisheye=False, seed=0, device=None):
+def train_buildup(data, out="runs/buildup", clf=None, seg=None, win=8, horizon=4, delta=0.10, epochs=80, lr=3e-3,
+                  proj_dim=128, hidden=128, num_layers=2, dropout=0.2, val_frac=0.3, fisheye=False, seed=0,
+                  device=None, registry_dir="runs"):
     torch.manual_seed(seed)
     np.random.seed(seed)
+    featurize = FrameFeaturizer(clf, seg, fisheye, device)
+    print(f"features per frame: {featurize.clf.num_features}-d embedding + coverage "
+          f"({'U-Net' if featurize.seg else 'colour threshold'})")
     seqs = list_sequences(data)
     per_seq = []
     for s in seqs:
         paths = list_frames(s)
-        feats, cov = featurize(paths, clf, fisheye, device)
+        feats, cov = featurize(paths)
         X, y = make_windows(feats, cov, win, horizon, delta)
         if len(X) < 4:
             print(f"[skip] {s.name}: only {len(paths)} frames, need more than {win + horizon}")
@@ -158,13 +165,11 @@ def train_buildup(data, out="runs/buildup", clf=None, win=8, horizon=4, delta=0.
         raise SystemExit("Not enough frames to build any training windows.")
 
     if len(per_seq) >= 4:
-        # Enough sequences: hold out whole sequences (a "new day" the model never saw) - the stricter test.
         n_val = max(1, int(round(len(per_seq) * val_frac)))
         Xtr, ytr = (np.concatenate(a) for a in zip(*per_seq[:-n_val]))
         Xva, yva = (np.concatenate(a) for a in zip(*per_seq[-n_val:]))
         how = f"held out the last {n_val} of {len(per_seq)} sequences"
     else:
-        # Few sequences: validate on the later part of each one, never shuffled, with a gap so no frame is shared.
         gap, parts = win + horizon, ([], [], [], [])
         for X, y in per_seq:
             cut = int(len(X) * (1 - val_frac))
@@ -173,24 +178,24 @@ def train_buildup(data, out="runs/buildup", clf=None, win=8, horizon=4, delta=0.
         Xtr, ytr, Xva, yva = map(np.concatenate, parts)
         how = "validated on the later part of each sequence"
     if len(Xva) == 0 or len(Xtr) == 0:
-        raise SystemExit("No validation windows left after the time-split; use longer / more sequences or a smaller --val-frac.")
+        raise SystemExit("No validation windows left after the time-split; use longer / more sequences or a smaller val_frac.")
     print(f"{len(per_seq)} sequence(s), {how} | train windows {len(Xtr)} | val windows {len(Xva)} | "
           f"train label counts {dict(zip(LABELS, np.bincount(ytr, minlength=3).tolist()))}")
-
     if len(Xva) < 30:
-        print(f"[warn] only {len(Xva)} validation windows - the scores below are very noisy. "
-              f"Use longer / more sequences before trusting them.")
+        print(f"[warn] only {len(Xva)} validation windows - the scores below are very noisy.")
 
-    mu = Xtr.reshape(-1, Xtr.shape[-1]).mean(0)
-    sd = Xtr.reshape(-1, Xtr.shape[-1]).std(0) + 1e-6
+    in_dim = Xtr.shape[-1]
+    mu = Xtr.reshape(-1, in_dim).mean(0)
+    sd = Xtr.reshape(-1, in_dim).std(0) + 1e-6
     tr = torch.tensor((Xtr - mu) / sd), torch.tensor(ytr)
     va = torch.tensor((Xva - mu) / sd), torch.tensor(yva)
 
-    net = BuildupLSTM(Xtr.shape[-1], hidden)
+    net = BuildupLSTM(in_dim, proj_dim, hidden, num_layers, dropout)
+    print(f"model: Linear({in_dim}, {proj_dim}) -> {num_layers}-layer LSTM(hidden {hidden}) -> Linear({hidden}, 3)")
     counts = np.bincount(ytr, minlength=3).astype(np.float32)
     w = torch.tensor(np.where(counts > 0, counts.sum() / (3 * np.maximum(counts, 1)), 0.0), dtype=torch.float32)
     crit = nn.CrossEntropyLoss(weight=w)
-    opt = torch.optim.Adam(net.parameters(), lr=lr)
+    opt = torch.optim.Adam(net.parameters(), lr=lr, weight_decay=1e-4)
     best, best_state = -1.0, None
     for ep in range(1, epochs + 1):
         net.train()
@@ -221,27 +226,36 @@ def train_buildup(data, out="runs/buildup", clf=None, win=8, horizon=4, delta=0.
 
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
-    meta = {"win": win, "horizon": horizon, "delta": delta, "hidden": hidden, "in_dim": int(Xtr.shape[-1]),
-            "mu": mu.tolist(), "sd": sd.tolist(), "clf": str(clf) if clf else None, "fisheye": fisheye}
+    meta = {"win": win, "horizon": horizon, "delta": delta, "in_dim": int(in_dim), "proj_dim": proj_dim,
+            "hidden": hidden, "num_layers": num_layers, "dropout": dropout, "mu": mu.tolist(), "sd": sd.tolist(),
+            "clf": str(clf), "seg": str(seg) if featurize.seg else None, "fisheye": fisheye}
     torch.save({"state_dict": net.state_dict(), "meta": meta}, out / "buildup.pt")
     (out / "metrics.json").write_text(json.dumps({"val": {k: {"acc": a, "macro_f1": f} for k, (a, f) in res.items()},
                                                    "n_train": int(len(Xtr)), "n_val": int(len(Xva))}, indent=2))
     print(f"saved {out / 'buildup.pt'}")
+    ModelRegistry(registry_dir).register("buildup", out / "buildup.pt",
+                                         {"val_macro_f1": res["lstm"][1], "trend_baseline_f1": res["trend_baseline"][1]},
+                                         arch="linear+lstm", data=str(data))
     return res
 
 
-def predict_sequence(frames, model_path, device=None):
-    """`frames`: folder or list of image paths (time ordered). Uses the last `win` frames."""
-    ck = torch.load(model_path, map_location="cpu", weights_only=False)
+def load_buildup(path):
+    ck = torch.load(path, map_location="cpu", weights_only=False)
     m = ck["meta"]
+    net = BuildupLSTM(m["in_dim"], m["proj_dim"], m["hidden"], m["num_layers"], m["dropout"])
+    net.load_state_dict(ck["state_dict"])
+    return net.eval(), m
+
+
+def predict_sequence(frames, model_path, device=None, featurizer=None):
+    """`frames`: folder or list of image paths (time ordered). Uses the last `win` frames."""
+    net, m = load_buildup(model_path)
     paths = list_frames(frames) if isinstance(frames, (str, Path)) else [Path(p) for p in frames]
     if len(paths) < m["win"]:
         raise ValueError(f"need at least {m['win']} frames, got {len(paths)}")
     paths = paths[-m["win"]:]
-    feats, cov = featurize(paths, m["clf"], m["fisheye"], device)
-    net = BuildupLSTM(m["in_dim"], m["hidden"])
-    net.load_state_dict(ck["state_dict"])
-    net.eval()
+    featurizer = featurizer or FrameFeaturizer(m["clf"], m["seg"], m["fisheye"], device)
+    feats, cov = featurizer(paths)
     x = torch.tensor(((feats - np.array(m["mu"])) / np.array(m["sd"]))[None], dtype=torch.float32)
     with torch.no_grad():
         probs = torch.softmax(net(x), 1)[0].numpy()
@@ -251,6 +265,7 @@ def predict_sequence(frames, model_path, device=None):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--config", default="config.yaml")
     sub = ap.add_subparsers(dest="cmd", required=True)
     f = sub.add_parser("frames", help="cut a time-lapse video into evenly spaced frames")
     f.add_argument("--video", required=True)
@@ -258,23 +273,30 @@ def main():
     f.add_argument("--every-sec", type=float, default=30.0)
     t = sub.add_parser("train")
     t.add_argument("--data", required=True)
-    t.add_argument("--out", default="runs/buildup")
-    t.add_argument("--clf", default=None, help="trained classifier checkpoint; adds cloud-type probabilities as features")
-    t.add_argument("--win", type=int, default=8, help="frames the LSTM looks at")
-    t.add_argument("--horizon", type=int, default=4, help="how many frames ahead to judge")
-    t.add_argument("--delta", type=float, default=0.10, help="coverage change (0-1) that counts as building/clearing")
-    t.add_argument("--epochs", type=int, default=80)
+    t.add_argument("--out", default=None)
+    t.add_argument("--clf", default=None, help="Module A checkpoint (default: registered classifier)")
+    t.add_argument("--unet", default=None, help="Module B checkpoint (default: registered segmenter, if any)")
+    t.add_argument("--epochs", type=int)
     t.add_argument("--fisheye", action="store_true")
     p = sub.add_parser("predict")
     p.add_argument("--frames", required=True, help="folder of time-ordered frames")
-    p.add_argument("--model", default="runs/buildup/buildup.pt")
+    p.add_argument("--model", default=None, help="default: registered buildup model")
     a = ap.parse_args()
+    cfg = load_config(a.config)
+    reg = ModelRegistry(cfg["registry"]["dir"])
     if a.cmd == "frames":
         extract_frames(a.video, a.out, a.every_sec)
     elif a.cmd == "train":
-        train_buildup(a.data, a.out, a.clf, a.win, a.horizon, a.delta, a.epochs, fisheye=a.fisheye)
+        b = cfg["buildup"]
+        train_buildup(a.data, a.out or f"{cfg['registry']['dir']}/buildup", a.clf or reg.get("classifier"),
+                      a.unet or reg.get("segmenter"), b["win"], b["horizon"], b["delta"], pick(a.epochs, b["epochs"]),
+                      b["lr"], b["proj_dim"], b["hidden"], b["num_layers"], b["dropout"], b["val_frac"], a.fisheye,
+                      registry_dir=cfg["registry"]["dir"])
     else:
-        print(json.dumps(predict_sequence(a.frames, a.model), indent=2))
+        model = a.model or reg.get("buildup")
+        if not model:
+            raise SystemExit("no build-up model registered - train one first")
+        print(json.dumps(predict_sequence(a.frames, model), indent=2))
 
 
 if __name__ == "__main__":

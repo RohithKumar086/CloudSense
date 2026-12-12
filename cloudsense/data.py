@@ -107,4 +107,6 @@ def make_loaders(data_dir, img_size=224, batch_size=32, val_frac=0.15, test_frac
         "val": DataLoader(Subset(ds_eval, val_idx), shuffle=False, **kw),
         "test": DataLoader(Subset(ds_eval, test_idx), shuffle=False, **kw),
     }
-    return loaders, full.classes, {"train": len(train_idx), "val": len(val_idx), "test": len(test_idx)}
+    sizes = {"train": len(train_idx), "val": len(val_idx), "test": len(test_idx),
+             "train_class_counts": np.bincount(y[train_idx], minlength=len(full.classes)).tolist()}
+    return loaders, full.classes, sizes

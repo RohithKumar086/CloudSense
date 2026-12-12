@@ -1,82 +1,44 @@
-"""One photo in -> cloud type + coverage + a short plain-language hint.
+"""One photo in -> cloud type, coverage, hint, Grad-CAM (via InferenceService).
 
-    python -m cloudsense.predict photo.jpg --ckpt runs/cnn/best.pt
+    python -m cloudsense.predict photo.jpg                       # models from runs/registry.json
+    python -m cloudsense.predict photo.jpg --ckpt runs/mobilenetv2/best.pt --out-dir outputs
 """
 import argparse
 import json
-import re
-from functools import lru_cache
 from pathlib import Path
 
-import torch
-from PIL import Image
-
-from .coverage import analyze_coverage, overlay
-from .data import eval_tf
-from .models import load_checkpoint, pick_device
-
-ABBR = {"ci": "cirrus", "cs": "cirrostratus", "cc": "cirrocumulus", "ac": "altocumulus", "as": "altostratus",
-        "cu": "cumulus", "cb": "cumulonimbus", "ns": "nimbostratus", "sc": "stratocumulus", "st": "stratus",
-        "ct": "contrail"}
-
-# Rules of thumb, deliberately hedged - not a forecast.
-HINTS = {
-    "cumulonimbus": "Tall storm cloud - heavy showers, thunder and gusty wind are possible.",
-    "nimbostratus": "Thick grey rain layer - steady rain or snow is likely.",
-    "stratocumulus": "Low lumpy layer - usually dry, sometimes light drizzle.",
-    "altocumulus": "Mid-level patches - can mean changing weather on warm, humid days.",
-    "altostratus": "Mid-level veil that thickens - rain often follows within hours.",
-    "cirrostratus": "High thin veil (halo round the sun/moon) - a weather change often follows within about a day.",
-    "cirrocumulus": "High small ripples - usually fair and short-lived.",
-    "cirrus": "High ice wisps - fair for now; can run ahead of an approaching front.",
-    "cumulus": "Fair-weather puffs - can grow taller on warm, humid days.",
-    "stratus": "Low grey blanket - overcast, with mist or drizzle possible.",
-    "contrail": "Aircraft trail - long-lasting ones point to humid air high up.",
-    "clear": "Little or no cloud.",
-}
-_KEYS = sorted(HINTS, key=len, reverse=True)
+from .inference import InferenceService
 
 
-def canon(name):
-    n = re.sub(r"^[\d_\-\s]+", "", name).lower().strip()
-    n = ABBR.get(n, n)
-    return next((k for k in _KEYS if n.startswith(k)), n)
-
-
-@lru_cache(maxsize=4)
-def _load(ckpt, device):
-    return load_checkpoint(ckpt, torch.device(device))
-
-
-def analyze(src, ckpt=None, topk=3, fisheye=False, device=None):
-    """Returns dict: types (top-k [(name, prob)] or None), coverage fields, hint, overlay (PIL image)."""
-    img = src if isinstance(src, Image.Image) else Image.open(src)
-    img = img.convert("RGB")
-    cov = analyze_coverage(img, fisheye=fisheye)
-    res = {"coverage_percent": cov["percent"], "oktas": cov["oktas"], "overlay": overlay(cov["rgb"], cov["mask"]),
-           "types": None, "hint": None}
-    if ckpt and Path(ckpt).exists():
-        dev = str(pick_device(device))
-        model, ck = _load(str(ckpt), dev)
-        x = eval_tf(ck["img_size"])(img).unsqueeze(0).to(dev)
-        with torch.no_grad():
-            p = torch.softmax(model(x), 1)[0].cpu()
-        top = p.topk(min(topk, len(ck["classes"])))
-        res["types"] = [(ck["classes"][i], round(float(v), 4)) for v, i in zip(top.values, top.indices)]
-        res["hint"] = HINTS.get(canon(res["types"][0][0]))
-    return res
+def analyze(src, ckpt=None, topk=3, fisheye=False, device=None, unet=None):
+    return InferenceService(device=device, classifier=ckpt, segmenter=unet, fisheye=fisheye).predict_image(src, topk)
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("image")
-    ap.add_argument("--ckpt", default="runs/cnn/best.pt")
+    ap.add_argument("--config", default="config.yaml")
+    ap.add_argument("--ckpt", default=None, help="classifier checkpoint (default: registered)")
+    ap.add_argument("--unet", default=None, help="U-Net checkpoint (default: registered)")
+    ap.add_argument("--backend", choices=["cnn", "vit"], default=None, help="Module A (cnn) or Module D (vit)")
     ap.add_argument("--fisheye", action="store_true")
+    ap.add_argument("--info", action="store_true", help="print model_info() and exit")
+    ap.add_argument("--out-dir", default=None, help="save coverage overlay + Grad-CAM images here")
     a = ap.parse_args()
-    r = analyze(a.image, a.ckpt, fisheye=a.fisheye)
-    r.pop("overlay")
+    svc = InferenceService(a.config, classifier=a.ckpt, segmenter=a.unet, backend=a.backend, fisheye=a.fisheye)
+    if a.info:
+        print(json.dumps(svc.model_info(), indent=2))
+        return
+    r = svc.predict_image(a.image)
+    ov, cam = r.pop("overlay"), r.pop("gradcam")
+    if a.out_dir:
+        Path(a.out_dir).mkdir(parents=True, exist_ok=True)
+        stem = Path(a.image).stem
+        ov.save(Path(a.out_dir) / f"{stem}_coverage.png")
+        if cam is not None:
+            cam.save(Path(a.out_dir) / f"{stem}_gradcam.png")
     if r["types"] is None:
-        r["note"] = f"no classifier at {a.ckpt} - showing coverage only (train one with cloudsense.train)"
+        r["note"] = "no classifier found - showing coverage only (train one with python -m cloudsense.train)"
     print(json.dumps(r, indent=2))
 
 

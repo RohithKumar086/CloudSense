@@ -1,4 +1,9 @@
-"""Cloud coverage (%) and oktas from colour - no training data needed.
+"""Module B - cloud coverage (%) and oktas.
+
+Two ways to find the cloud pixels:
+  1. U-Net (segmentation.py) - the main method. Trained on sky images with cloud masks (SWIMSEG). Pass --unet <ckpt>,
+     or let InferenceService pick the registered one.
+  2. Colour threshold (below) - the fallback when no U-Net is trained yet. Needs no training data.
 
 Idea (plain-language): clear sky is much bluer than red; clouds are white/grey so red ~ blue.
 So we look at NRBR = (B - R) / (B + R). Low NRBR -> cloud, high NRBR -> blue sky.
@@ -89,9 +94,15 @@ def to_oktas(cov):
     return int(np.clip(round(cov * 8), 1, 7))
 
 
-def analyze_coverage(src, method="otsu", fisheye=False):
+def analyze_coverage(src, method="otsu", fisheye=False, segmenter=None):
+    """`segmenter`: a segmentation.Segmenter. If given, the U-Net decides which pixels are cloud."""
     rgb = load_rgb(src)
-    mask, sky, info = cloud_mask(rgb, method, fisheye)
+    if segmenter is not None:
+        sky = sky_circle(*rgb.shape[:2]) if fisheye else np.ones(rgb.shape[:2], bool)
+        mask = segmenter.predict_mask(rgb) & sky
+        info = {"threshold": segmenter.threshold, "method": "unet"}
+    else:
+        mask, sky, info = cloud_mask(rgb, method, fisheye)
     cov = float(mask.sum() / max(sky.sum(), 1))
     return {"coverage": cov, "percent": round(100 * cov, 1), "oktas": to_oktas(cov), "mask": mask, "rgb": rgb, **info}
 
@@ -111,7 +122,7 @@ def _find_mask(masks_dir, stem):
     return None
 
 
-def validate(images_dir, truth=None, masks_dir=None, invert=False, method="otsu", fisheye=False):
+def validate(images_dir, truth=None, masks_dir=None, invert=False, method="otsu", fisheye=False, segmenter=None):
     images_dir = Path(images_dir)
     pairs = []
     if truth:
@@ -128,7 +139,7 @@ def validate(images_dir, truth=None, masks_dir=None, invert=False, method="otsu"
         raise SystemExit("No (image, ground-truth) pairs found - check --truth / --masks-dir.")
     err, groups = [], {}
     for p, t in pairs:
-        e = analyze_coverage(p, method, fisheye)["coverage"] - t
+        e = analyze_coverage(p, method, fisheye, segmenter)["coverage"] - t
         err.append(e)
         groups.setdefault(p.parent.name, []).append(e)
     err = np.array(err)
@@ -149,6 +160,7 @@ def main():
     r.add_argument("--out-dir", default=None, help="save red-overlay images here")
     r.add_argument("--fisheye", action="store_true", help="ignore everything outside the inscribed circle")
     r.add_argument("--method", choices=["otsu", "fixed"], default="otsu")
+    r.add_argument("--unet", default=None, help="U-Net checkpoint (runs/unet/best.pt); overrides --method")
     v = sub.add_parser("validate", help="compare against ground truth")
     v.add_argument("--images-dir", required=True)
     v.add_argument("--truth", help="CSV with columns path,true_cov (0-1)")
@@ -156,16 +168,21 @@ def main():
     v.add_argument("--invert", action="store_true", help="masks where black = cloud")
     v.add_argument("--fisheye", action="store_true")
     v.add_argument("--method", choices=["otsu", "fixed"], default="otsu")
+    v.add_argument("--unet", default=None, help="validate a U-Net checkpoint instead of the colour threshold")
     a = ap.parse_args()
+    seg = None
+    if a.unet:
+        from .segmentation import Segmenter
+        seg = Segmenter(a.unet)
     if a.cmd == "run":
         for path in a.images:
-            res = analyze_coverage(path, a.method, a.fisheye)
+            res = analyze_coverage(path, a.method, a.fisheye, seg)
             print(f"{path}: {res['percent']}% cloud ({res['oktas']}/8 oktas, {res['method']} thr={res['threshold']:.2f})")
             if a.out_dir:
                 Path(a.out_dir).mkdir(parents=True, exist_ok=True)
                 overlay(res["rgb"], res["mask"]).save(Path(a.out_dir) / f"{Path(path).stem}_coverage.png")
     else:
-        validate(a.images_dir, a.truth, a.masks_dir, a.invert, a.method, a.fisheye)
+        validate(a.images_dir, a.truth, a.masks_dir, a.invert, a.method, a.fisheye, seg)
 
 
 if __name__ == "__main__":

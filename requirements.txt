@@ -2,8 +2,11 @@ torch
 torchvision
 timm
 numpy
+pandas
+pyyaml
 pillow
 scikit-learn
+scipy
 matplotlib
 tqdm
 opencv-python-headless

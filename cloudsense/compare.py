@@ -1,6 +1,7 @@
-"""CNN vs Vision Transformer on the SAME split, with an honest read-out.
+"""Module D - CNN (MobileNetV2) vs Vision Transformer (ViT-Small/16) on the SAME split, with an honest read-out.
 
-    python -m cloudsense.compare --data data/CCSN --models cnn vit --epochs 15
+    python -m cloudsense.compare                                   # models + data from config.yaml
+    python -m cloudsense.compare --data data/CCSN --models mobilenetv2 vit-small --epochs 15
 
 Trains each model (skips ones already in runs/<name>/best.pt unless --retrain), then evaluates all on the identical
 test images and writes runs/compare/comparison.md, comparison.csv, comparison.png.
@@ -9,18 +10,20 @@ Reading the result: with a few hundred test images, a 1-3 point gap is inside th
 bootstrap interval per model and, for two models, a McNemar test on the images where they disagree.
 """
 import argparse
-import csv
+import json
 import time
 from pathlib import Path
 
 import matplotlib
 import numpy as np
+import pandas as pd
 import torch
 from sklearn.metrics import f1_score
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
+from .config import load_config, pick  # noqa: E402
 from .data import make_loaders  # noqa: E402
 from .models import count_params, load_checkpoint, pick_device  # noqa: E402
 from .train import predict_loader, train_run  # noqa: E402
@@ -44,16 +47,18 @@ def cpu_latency_ms(model, img_size, reps=20):
     return (time.perf_counter() - t) / reps * 1000
 
 
-def compare(data, models=("cnn", "vit"), runs="runs", epochs=15, retrain=False, batch_size=32, img_size=224,
-            lr=3e-4, workers=0, seed=42, pretrained=True, val_frac=0.15, test_frac=0.15, device=None, group_split=False):
+def compare(data, models=("mobilenetv2", "vit-small"), runs="runs", epochs=15, retrain=False, batch_size=32,
+            img_size=224, lr=3e-4, workers=0, seed=42, pretrained=True, val_frac=0.15, test_frac=0.15, device=None,
+            group_split=True, dropout=0.3, class_weighted=True, label_smoothing=0.0, weight_decay=1e-2):
     runs = Path(runs)
     dev = pick_device(device)
     rows, preds, y_ref, classes = [], {}, None, None
     for name in models:
         out = runs / name
         if retrain or not (out / "best.pt").exists():
-            train_run(data, name, out, epochs, batch_size, img_size, lr, workers, seed, pretrained,
-                      val_frac, test_frac, device, group_split)
+            train_run(data, name, out, epochs, batch_size, img_size, lr, workers, seed, pretrained, val_frac,
+                      test_frac, device, group_split, dropout, class_weighted, label_smoothing, weight_decay,
+                      role="vit" if "vit" in name else "classifier", registry_dir=str(runs))
         model, ck = load_checkpoint(out / "best.pt", dev)
         loaders, classes, _ = make_loaders(data, ck["img_size"], batch_size, val_frac, test_frac, seed, workers, group_split)
         y, p = predict_loader(model, loaders["test"], dev)
@@ -66,7 +71,6 @@ def compare(data, models=("cnn", "vit"), runs="runs", epochs=15, retrain=False, 
         m_path = out / "metrics.json"
         train_min = float("nan")
         if m_path.exists():
-            import json
             train_min = json.loads(m_path.read_text()).get("train_seconds", float("nan")) / 60
         preds[name] = p
         rows.append({
@@ -79,12 +83,11 @@ def compare(data, models=("cnn", "vit"), runs="runs", epochs=15, retrain=False, 
 
     cmp_dir = runs / "compare"
     cmp_dir.mkdir(parents=True, exist_ok=True)
-    with open(cmp_dir / "comparison.csv", "w", newline="") as f:
-        w = csv.writer(f)
-        w.writerow(["model", "test_acc", "ci95_lo", "ci95_hi", "macro_f1", "params_M", "size_MB", "cpu_ms_per_img", "train_min"])
-        for r in rows:
-            w.writerow([r["model"], f"{r['acc']:.4f}", f"{r['ci_lo']:.4f}", f"{r['ci_hi']:.4f}", f"{r['macro_f1']:.4f}",
-                        f"{r['params_m']:.2f}", f"{r['size_mb']:.1f}", f"{r['cpu_ms']:.1f}", f"{r['train_min']:.1f}"])
+    table = pd.DataFrame([{"model": r["model"], "test_acc": r["acc"], "ci95_lo": r["ci_lo"], "ci95_hi": r["ci_hi"],
+                           "macro_f1": r["macro_f1"], "params_M": r["params_m"], "size_MB": r["size_mb"],
+                           "cpu_ms_per_img": r["cpu_ms"], "train_min": r["train_min"]} for r in rows])
+    table.round(4).to_csv(cmp_dir / "comparison.csv", index=False)
+    pd.DataFrame({r["model"]: r["per_class_f1"] for r in rows}, index=classes).round(4).to_csv(cmp_dir / "per_class_f1.csv")
 
     md = [f"# CNN vs ViT - {len(y_ref)} test images, {len(classes)} classes\n",
           "| model | test acc (95% CI) | macro-F1 | params | file | CPU ms/img | train min |",
@@ -132,24 +135,29 @@ def compare(data, models=("cnn", "vit"), runs="runs", epochs=15, retrain=False, 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--data", required=True)
-    ap.add_argument("--models", nargs="+", default=["cnn", "vit"])
-    ap.add_argument("--runs", default="runs")
-    ap.add_argument("--epochs", type=int, default=15)
+    ap.add_argument("--config", default="config.yaml")
+    ap.add_argument("--data")
+    ap.add_argument("--models", nargs="+", default=None, help="default: classifier.model and vit.model from config")
+    ap.add_argument("--runs", default=None)
+    ap.add_argument("--epochs", type=int)
     ap.add_argument("--retrain", action="store_true")
-    ap.add_argument("--batch-size", type=int, default=32)
-    ap.add_argument("--img-size", type=int, default=224)
-    ap.add_argument("--lr", type=float, default=3e-4)
-    ap.add_argument("--workers", type=int, default=0)
-    ap.add_argument("--seed", type=int, default=42)
+    ap.add_argument("--batch-size", type=int)
+    ap.add_argument("--img-size", type=int)
+    ap.add_argument("--lr", type=float)
+    ap.add_argument("--workers", type=int)
+    ap.add_argument("--seed", type=int)
     ap.add_argument("--no-pretrained", action="store_true")
-    ap.add_argument("--val-frac", type=float, default=0.15)
-    ap.add_argument("--test-frac", type=float, default=0.15)
+    ap.add_argument("--no-group-split", action="store_true")
     ap.add_argument("--device", default=None)
-    ap.add_argument("--group-split", action="store_true", help="keep near-duplicate images in the same split")
     a = ap.parse_args()
-    compare(a.data, a.models, a.runs, a.epochs, a.retrain, a.batch_size, a.img_size, a.lr, a.workers, a.seed,
-            not a.no_pretrained, a.val_frac, a.test_frac, a.device, a.group_split)
+    cfg = load_config(a.config)
+    d, c = cfg["data"], cfg["classifier"]
+    compare(pick(a.data, d["dir"]), a.models or [c["model"], cfg["vit"]["model"]], pick(a.runs, cfg["registry"]["dir"]),
+            pick(a.epochs, c["epochs"]), a.retrain, pick(a.batch_size, c["batch_size"]), pick(a.img_size, d["img_size"]),
+            pick(a.lr, c["lr"]), pick(a.workers, d["workers"]), pick(a.seed, d["seed"]),
+            c["pretrained"] and not a.no_pretrained, d["val_frac"], d["test_frac"], a.device,
+            d["group_split"] and not a.no_group_split, c["dropout"], c["class_weighted_loss"], c["label_smoothing"],
+            c["weight_decay"])
 
 
 if __name__ == "__main__":

@@ -5,6 +5,7 @@ They prove the code runs and can learn *something*; they say nothing about real-
 Because the true cloud fraction is known by construction, they also let us sanity-check coverage.py.
 
     python -m cloudsense.synthetic classify  --out data/synth     --per-class 60
+    python -m cloudsense.synthetic segment   --out data/synth_seg --n 120
     python -m cloudsense.synthetic timelapse --out data/synth_seq --n-seq 6 --frames 60
 """
 import argparse
@@ -55,6 +56,12 @@ def _compose(base, a, shade, rng):
 
 def make_sky(cls, size=224, rng=None):
     """Return (uint8 HxWx3 image, true cloud fraction)."""
+    img, cov, _ = make_sky_with_mask(cls, size, rng)
+    return img, cov
+
+
+def make_sky_with_mask(cls, size=224, rng=None):
+    """Return (uint8 HxWx3 image, true cloud fraction, bool cloud mask)."""
     rng = rng or np.random.default_rng()
     base = _sky_base(size, rng)
     if cls == "clear":
@@ -79,7 +86,8 @@ def make_sky(cls, size=224, rng=None):
         a, shade = _alpha(f, cov, 0.06, 1.0), 0.32 + 0.5 * f
     else:
         raise ValueError(f"unknown class {cls!r}; pick from {CLASSES}")
-    return _compose(base, a, shade, rng), float(cov)
+    mask = a >= 0.5 * a.max() if a.max() > 0 else np.zeros_like(a, bool)
+    return _compose(base, a, shade, rng), float(mask.mean()), mask
 
 
 def make_dataset(out, per_class=60, size=224, seed=0):
@@ -93,6 +101,18 @@ def make_dataset(out, per_class=60, size=224, seed=0):
             Image.fromarray(img).save(out / rel, quality=92)
             rows.append((rel, f"{cov:.4f}"))
     _write_truth(out, rows)
+    return out
+
+
+def make_seg_dataset(out, n=120, size=256, seed=0):
+    """SWIMSEG-style layout for the U-Net: images/0001.png + GTmaps/0001_GT.png (white = cloud)."""
+    out, rng = Path(out), np.random.default_rng(seed)
+    (out / "images").mkdir(parents=True, exist_ok=True)
+    (out / "GTmaps").mkdir(parents=True, exist_ok=True)
+    for i in range(n):
+        img, _, mask = make_sky_with_mask(CLASSES[i % len(CLASSES)], size, rng)
+        Image.fromarray(img).save(out / "images" / f"{i:04d}.png")
+        Image.fromarray((mask * 255).astype(np.uint8)).save(out / "GTmaps" / f"{i:04d}_GT.png")
     return out
 
 
@@ -134,6 +154,11 @@ def main():
     c.add_argument("--per-class", type=int, default=60)
     c.add_argument("--size", type=int, default=224)
     c.add_argument("--seed", type=int, default=0)
+    g = sub.add_parser("segment", help="images + cloud masks for the U-Net")
+    g.add_argument("--out", default="data/synth_seg")
+    g.add_argument("--n", type=int, default=120)
+    g.add_argument("--size", type=int, default=256)
+    g.add_argument("--seed", type=int, default=0)
     t = sub.add_parser("timelapse", help="frame sequences for the build-up LSTM")
     t.add_argument("--out", default="data/synth_seq")
     t.add_argument("--n-seq", type=int, default=6)
@@ -143,6 +168,8 @@ def main():
     a = ap.parse_args()
     if a.cmd == "classify":
         print("wrote", make_dataset(a.out, a.per_class, a.size, a.seed))
+    elif a.cmd == "segment":
+        print("wrote", make_seg_dataset(a.out, a.n, a.size, a.seed))
     else:
         print("wrote", make_timelapse(a.out, a.n_seq, a.frames, a.size, a.seed))
 

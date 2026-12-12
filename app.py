@@ -1,38 +1,73 @@
-"""CloudSense demo.   streamlit run app.py"""
+"""CloudSense demo (DemoApp in the LLD class diagram).   streamlit run app.py
+
+DemoApp.run(photo or frames) -> InferenceService, which loads the models registered in runs/registry.json once.
+"""
 import tempfile
 from pathlib import Path
 
 import streamlit as st
+from PIL import Image
 
-from cloudsense.buildup import predict_sequence
-from cloudsense.predict import analyze
+from cloudsense.inference import InferenceService
 
 st.set_page_config(page_title="CloudSense", page_icon=":cloud:", layout="centered")
 st.title("CloudSense")
 st.caption("Cloud type, cloud coverage and a build-up check from ground-level sky photos.")
 
+
+class DemoApp:
+    def __init__(self, service):
+        self.service = service
+
+    def run(self, x):
+        """A single photo -> predict_image; a list of frames -> predict_sequence."""
+        if isinstance(x, (list, tuple)):
+            return self.service.predict_sequence(x)
+        return self.service.predict_image(x)
+
+
+@st.cache_resource
+def get_app(config, backend, clf, seg, bu, fisheye):
+    return DemoApp(InferenceService(config, classifier=clf or None, segmenter=seg or None, buildup=bu or None,
+                                    backend=backend, fisheye=fisheye))
+
+
 with st.sidebar:
-    ckpt = st.text_input("Classifier checkpoint", "runs/cnn/best.pt")
-    bu = st.text_input("Build-up model", "runs/buildup/buildup.pt")
+    config = st.text_input("Config file", "config.yaml")
+    backend = st.radio("Cloud-type model", ["cnn", "vit"], horizontal=True,
+                       format_func=lambda b: "MobileNetV2 (A)" if b == "cnn" else "ViT-Small (D)")
+    st.caption("Leave the paths empty to use the models in runs/registry.json.")
+    clf = st.text_input("Classifier checkpoint (Module A)", "")
+    seg = st.text_input("U-Net checkpoint (Module B)", "")
+    bu = st.text_input("Build-up model (Module C)", "")
     fisheye = st.checkbox("Fisheye / all-sky camera", help="Ignore everything outside the circle in the middle")
+    app = get_app(config, backend, clf, seg, bu, fisheye)
+    info = app.service.model_info()
+    tc = info["type_classifier"]
+    st.write(f"{'✅' if tc else '⚪'} type: {tc['arch'] if tc else 'not trained yet'}")
+    st.write(f"{'✅' if info['coverage']['checkpoint'] else '⚪'} coverage: {info['coverage']['method']}")
+    st.write(f"{'✅' if info['buildup'] else '⚪'} build-up: {'ready' if info['buildup'] else 'not trained yet'}")
 
 tab1, tab2 = st.tabs(["Single photo", "Time-lapse build-up"])
 
 with tab1:
     up = st.file_uploader("Upload a sky photo", type=["jpg", "jpeg", "png"], key="one")
     if up:
-        from PIL import Image
-        img = Image.open(up)
+        img = Image.open(up).convert("RGB")
         with st.spinner("Looking at the sky..."):
-            r = analyze(img, ckpt, fisheye=fisheye)
-        c1, c2 = st.columns(2)
-        c1.image(img, caption="Your photo", use_container_width=True)
-        c2.image(r["overlay"], caption="Cloud pixels in red", use_container_width=True)
+            r = app.run(img)
+        cols = st.columns(3 if r["gradcam"] is not None else 2)
+        cols[0].image(img, caption="Your photo", use_container_width=True)
+        cols[1].image(r["overlay"], caption=f"Cloud pixels in red ({'U-Net' if r['coverage_method'] == 'unet' else 'colour threshold'})",
+                      use_container_width=True)
+        if r["gradcam"] is not None:
+            cols[2].image(r["gradcam"], caption="Grad-CAM: where the model looked", use_container_width=True)
         m1, m2 = st.columns(2)
         m1.metric("Cloud coverage", f"{r['coverage_percent']}%")
         m2.metric("Oktas", f"{r['oktas']} / 8")
-        st.caption("Coverage is colour-based and assumes the picture is almost all sky. Ground, trees, sea, "
-                   "black-and-white photos, sunsets and thin contrails will throw it off.")
+        if r["coverage_method"] != "unet":
+            st.caption("No U-Net registered yet, so coverage uses the colour threshold. That assumes the picture is "
+                       "almost all sky: ground, trees, sea and black-and-white photos will throw it off.")
         if r["types"]:
             st.subheader(r["types"][0][0])
             for name, p in r["types"]:
@@ -40,27 +75,26 @@ with tab1:
             if r["hint"]:
                 st.info(r["hint"])
         else:
-            st.warning(f"No trained classifier found at `{ckpt}` - showing coverage only. Train one first (see README).")
+            st.warning("No trained classifier found - showing coverage only. Train one first (see README).")
 
 with tab2:
     st.write("Upload the last several frames of a time-lapse, evenly spaced in time (named so they sort in order).")
     ups = st.file_uploader("Frames", type=["jpg", "jpeg", "png"], accept_multiple_files=True, key="many")
     if ups and st.button("Check build-up"):
-        if not Path(bu).exists():
-            st.error(f"No build-up model at `{bu}`. Train one with `python -m cloudsense.buildup train` first.")
-        else:
-            with tempfile.TemporaryDirectory() as d:
-                paths = []
-                for f in sorted(ups, key=lambda f: f.name):
-                    p = Path(d) / f.name
-                    p.write_bytes(f.getvalue())
-                    paths.append(p)
-                try:
-                    res = predict_sequence(paths, bu)
-                except ValueError as e:
-                    st.error(str(e))
-                else:
-                    st.subheader(f"Next {res['horizon_frames']} frames: {res['label']}")
-                    st.bar_chart(res["probs"])
-                    st.line_chart(res["coverage_series"])
-                    st.caption("Line: measured cloud coverage over the frames you gave.")
+        with tempfile.TemporaryDirectory() as d:
+            paths = []
+            for f in sorted(ups, key=lambda f: f.name):
+                p = Path(d) / f.name
+                p.write_bytes(f.getvalue())
+                paths.append(p)
+            try:
+                res = app.run(paths)
+            except (ValueError, FileNotFoundError) as e:
+                st.error(str(e))
+            else:
+                st.subheader(f"Next {res['horizon_frames']} frames: {res['label']}")
+                if res.get("hint"):
+                    st.info(res["hint"])
+                st.bar_chart(res["probs"])
+                st.line_chart(res["coverage_series"])
+                st.caption("Line: measured cloud coverage over the frames you gave.")
