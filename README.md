@@ -37,21 +37,25 @@ Offline training:   dataset store -> train A-D, evaluate, keep the best -> Model
 All settings live in `config.yaml`; any command-line flag overrides it. Every training script records its best
 checkpoint in `runs/registry.json`, and `InferenceService` loads models from there, so the app needs no paths.
 
-## 1. Setup (Windows / PowerShell)
+## 1. Set up on your own machine (Windows / PowerShell)
+
+You need Python 3.10 or newer and Git. Run everything from the project folder, in the VS Code terminal or PowerShell.
 
 ```powershell
 git clone https://github.com/RohithKumar086/CloudSense.git
 cd CloudSense
 python -m venv .venv
-.venv\Scripts\activate
-pip install -r requirements.txt
-python smoke_test.py
+.venv\Scripts\activate          # your prompt now starts with (.venv)
+pip install -r requirements.txt  # big download (PyTorch), give it a few minutes
+python smoke_test.py             # should end with: ALL STEPS PASSED
 ```
 
-`smoke_test.py` builds tiny fake-sky datasets and runs every module end to end (offline, a few minutes on CPU).
-`ALL STEPS PASSED` means your install works. Its accuracy numbers mean nothing for real clouds.
-
-PyTorch on Windows installs CPU-only by default. For an NVIDIA GPU, install the CUDA build from pytorch.org first.
+- If PowerShell refuses to run `activate`, first run `Set-ExecutionPolicy -Scope Process Bypass`, then activate again.
+- Every new terminal needs `.venv\Scripts\activate` again before you run anything.
+- `smoke_test.py` builds tiny fake-sky datasets and runs every module end to end in a few minutes. It only checks
+  that your install works. Its accuracy numbers mean nothing for real clouds, and it writes only to `smoke_out/`.
+- PyTorch installs CPU-only by default. For an NVIDIA GPU, install the CUDA build from pytorch.org first
+  (training is then several times faster). Check with `python -c "import torch; print(torch.cuda.is_available())"`.
 
 ## 2. Datasets (Slide 10)
 
@@ -74,32 +78,140 @@ Cloud-ImVN 2,100 -> 2,064 images (36 duplicates). CCSN 2,543 -> 2,523 (14 duplic
 About half of Cloud-ImVN is near-copies of other images (same photo re-cropped or re-coloured), so the split is
 group-aware by default (`data.group_split` in `config.yaml`): all copies of a photo stay on the same side.
 
-## 3. Run it
+## 3. Train the models
+
+Trained models are **not in the repo** (too big for GitHub), so train them once on your machine. Each command saves
+its best model in `runs/` and records it in `runs/registry.json`. The prediction script and the app read that file,
+so you never have to type a model path. The first run downloads ImageNet weights, so you need internet.
 
 ```powershell
-# Module B - U-Net (needs SWIMSEG in data/SWIMSEG)
+# Modules A + D: MobileNetV2 and ViT-Small on the same split + comparison report   (about 20-60 min on CPU)
+python -m cloudsense.compare
+#   -> runs/mobilenetv2/best.pt, runs/vit-small/best.pt, runs/compare/comparison.md and .png
+
+# Module B: U-Net for sky coverage (needs SWIMSEG in data/SWIMSEG/images + data/SWIMSEG/GTmaps)
 python -m cloudsense.segmentation train
+#   -> runs/unet/best.pt, metrics.json (IoU, Dice, coverage error), examples.png
 
-# Modules A + D - MobileNetV2 and ViT-Small on the same split, plus the comparison report
-python -m cloudsense.compare                     # -> runs/mobilenetv2, runs/vit-small, runs/compare/
-#   or one at a time:  python -m cloudsense.train   /   python -m cloudsense.train --model vit-small
-
-# Module C - build-up LSTM (uses the registered MobileNetV2 + U-Net for its features)
-python -m cloudsense.buildup frames --video sky.mp4 --every-sec 30 --out data/seqs/day1
+# Module C: build-up LSTM (needs A trained first; uses B if it is trained)
+python -m cloudsense.buildup frames --video sky.mp4 --every-sec 30 --out data/seqs/day1   # cut a time-lapse into frames
 python -m cloudsense.buildup train --data data/seqs
+#   -> runs/buildup/buildup.pt
 
-# Use it
-python -m cloudsense.predict photo.jpg --out-dir outputs        # type, coverage, hint, Grad-CAM image
-python -m cloudsense.predict photo.jpg --backend vit            # same with the ViT
-python -m cloudsense.gradcam photo.jpg --ckpt runs/mobilenetv2/best.pt
-python -m cloudsense.registry                                   # what is trained and registered
-streamlit run app.py                                            # demo app
+# What is trained and registered?
+python -m cloudsense.registry
 ```
 
-Always run modules as `python -m cloudsense.<name>` from the project folder.
-Slow CPU? Add `--img-size 160 --batch-size 16` to `train` / `compare`, or lower `epochs` in `config.yaml`.
+- You only need Module A to start using the app. B and C are optional: without B, coverage uses the colour-threshold
+  fallback; without C, the time-lapse tab says the model isn't trained yet.
+- If you see `[warn] could not load pretrained weights`, the download failed and the model trained from scratch
+  (weaker). Check your internet and run it again with `--retrain`.
+- Slow? Add `--img-size 160 --batch-size 16`, or lower `epochs` in `config.yaml`.
+- To train on CCSN instead: `python -m cloudsense.compare --data data/CCSN --runs runs_ccsn`.
 
-## 4. Results so far
+## 4. Use the model from the command line
+
+```powershell
+python -m cloudsense.predict photo.jpg                  # cloud type, coverage %, oktas, hint (JSON)
+python -m cloudsense.predict photo.jpg --out-dir outputs   # also saves photo_coverage.png + photo_gradcam.png
+python -m cloudsense.predict photo.jpg --backend vit    # use the ViT (Module D) instead of MobileNetV2
+python -m cloudsense.predict photo.jpg --info           # which models are loaded (model_info())
+python -m cloudsense.gradcam photo.jpg --ckpt runs/mobilenetv2/best.pt --out-dir outputs
+python -m cloudsense.buildup predict --frames data/seqs/day1   # building / steady / clearing
+```
+
+Always run modules as `python -m cloudsense.<name>` from the project folder, not `python cloudsense/<name>.py`.
+
+### Use it from your own Python code
+
+Everything goes through one object, `InferenceService`. It reads `config.yaml`, loads the registered models once,
+and returns plain Python values and PIL images:
+
+```python
+from cloudsense.inference import InferenceService
+
+svc = InferenceService()                 # or InferenceService(backend="vit")
+r = svc.predict_image("photo.jpg")
+print(r["types"])                        # [("D-Thick White Clouds", 0.93), ...]  top 3 with probabilities
+print(r["coverage_percent"], r["oktas"]) # e.g. 64.2  5
+print(r["hint"])                         # plain-language weather hint
+r["gradcam"].save("gradcam.png")         # PIL image: Grad-CAM heat map on the photo
+r["overlay"].save("coverage.png")        # PIL image: cloud pixels in red
+
+trend = svc.predict_sequence(["f1.jpg", "f2.jpg", ...])   # needs Module C; at least 8 frames, time order
+print(trend["label"], trend["probs"])    # "building" {"clearing": 0.1, "steady": 0.2, "building": 0.7}
+print(svc.model_info())                  # which models are loaded
+```
+
+## 5. The Streamlit app
+
+### Run it
+
+```powershell
+.venv\Scripts\activate
+streamlit run app.py
+```
+
+It opens in your browser at http://localhost:8501. Stop it with Ctrl+C in the terminal. Train at least Module A
+first (section 3), otherwise the app can only show coverage.
+
+- **Sidebar:** pick the cloud-type model (MobileNetV2 or ViT-Small), tick "Fisheye" for round all-sky camera images,
+  and see which modules are ready (a green tick means trained and registered).
+- **Single photo tab:** upload a sky photo to get the photo, the coverage mask, the Grad-CAM heat map, coverage %,
+  oktas, the top 3 cloud types with probabilities, and a hint.
+- **Time-lapse tab:** upload 8 or more frames (file names must sort in time order, like `frame_001.jpg`) and press
+  "Check build-up" to get building / steady / clearing, with the coverage curve.
+
+### How the app is wired to the models
+
+```
+streamlit (app.py) -> DemoApp.run(photo or frames) -> InferenceService -> models listed in runs/registry.json
+```
+
+1. `get_app()` builds one `InferenceService` and wraps it in a `DemoApp`. It is decorated with
+   `@st.cache_resource`, so the models load **once** and stay in memory. Streamlit re-runs the whole script on every
+   click, and without the cache it would reload the models each time.
+2. `DemoApp.run(x)` sends a single photo to `predict_image()` and a list of frames to `predict_sequence()`.
+3. The app only displays what comes back: `r["overlay"]`, `r["gradcam"]`, `r["types"]`, `r["hint"]` and so on.
+
+So the app has no model code in it. Retrain a model and it is registered automatically. Restart the app (or press C in the app to clear its cache) and it picks up the new one.
+
+### Using a specific model or a different config
+
+- **A different checkpoint:** type its path in the sidebar boxes (for example `runs_ccsn/mobilenetv2/best.pt`).
+  Empty boxes mean "use the registered model".
+- **A different config file:** change "Config file" in the sidebar, or copy `config.yaml` and edit it.
+- **Run on another port, or let other devices on your Wi-Fi open it:**
+  `streamlit run app.py --server.port 8600 --server.address 0.0.0.0`, then open `http://<your-laptop-IP>:8600`.
+
+### Adding something to the app
+
+The pattern is always: get the result from `InferenceService`, then show it with a Streamlit widget. For example,
+to show the ViT's answer next to MobileNetV2's for the same photo:
+
+```python
+@st.cache_resource
+def get_vit():
+    return InferenceService(backend="vit")
+
+vit_result = get_vit().predict_image(img)
+st.write("ViT says:", vit_result["types"][0])
+```
+
+Keep anything that loads a model inside a `@st.cache_resource` function, for the reason in step 1 above.
+
+### Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| `streamlit` is not recognised | The virtual environment isn't active: run `.venv\Scripts\activate` |
+| `ModuleNotFoundError: cloudsense` | Run `streamlit run app.py` from the project folder (the one with `app.py`) |
+| "No trained classifier found" | Train Module A (`python -m cloudsense.compare`) and check `python -m cloudsense.registry` |
+| Coverage says "colour threshold" | No U-Net trained yet - train Module B, then restart the app |
+| A newly trained model doesn't show | Restart the app, or clear the cache from the app menu |
+| Time-lapse error "need at least 8 frames" | Upload 8 or more frames; the LSTM looks at the last 8 |
+
+## 6. Results so far
 
 Trained in a CPU-only cloud workspace that **could not download ImageNet weights**, so both models below were
 trained **from scratch at 128 px for 15 epochs** (everything else as in `config.yaml`: dropout 0.3, class-weighted
@@ -121,9 +233,9 @@ Grad-CAM on the trained MobileNetV2: `results/figures/gradcam_mobilenetv2.png`. 
 for patterned, thin white and thick dark clouds.
 
 **Module B (U-Net)** and **Module C (LSTM)**: implemented and tested end to end on synthetic data only. No real
-numbers yet - they need SWIMSEG masks and a real time-lapse (section 5).
+numbers yet - they need SWIMSEG masks and a real time-lapse (section 7).
 
-## 5. Things to be upfront about in your report
+## 7. Things to be upfront about in your report
 
 - **Module B has not been trained on real masks yet.** The U-Net code is tested only on synthetic skies (where its
   masks match the truth closely, which proves the code, not real accuracy). Train it on SWIMSEG and report test
@@ -156,5 +268,5 @@ cloudsense/
   prepare.py                duplicate / label-conflict cleaning
   synthetic.py              fake skies for tests
 smoke_test.py               end-to-end install check
-results/                    reports and figures from the runs in section 4
+results/                    reports and figures from the runs in section 6
 ```
