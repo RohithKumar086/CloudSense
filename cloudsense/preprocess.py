@@ -42,6 +42,8 @@ def open_photo(path):
         except ImportError:
             raise SystemExit("HEIC photo found: pip install pillow-heif")
     img = Image.open(path)
+    if img.format == "JPEG":
+        img.draft("RGB", (2400, 2400))      # decode big phone JPEGs at reduced size: much faster, still > 1024 px
     img = ImageOps.exif_transpose(img)      # phone rotation
     return img.convert("RGB")               # new image: no EXIF / GPS carried over
 
@@ -162,7 +164,9 @@ def preprocess(src, out, min_sharpness=0.0, min_brightness=45.0):
                 crop = crop.resize((MAX_OUT, round(crop.height * MAX_OUT / crop.width)), Image.LANCZOS)
             crop.save(out / "images" / f"{name}.jpg", quality=92)   # pixels only: no EXIF / GPS
         rows.append(row)
-        thumbs.append((name, img, box, status))
+        k = 240 / max(img.size)                     # keep only a thumbnail in memory
+        thumbs.append((name, img.resize((max(1, round(img.width * k)), max(1, round(img.height * k)))),
+                       tuple(round(c * k) for c in box), status))
 
     with open(out / "crops.csv", "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0]))
@@ -170,14 +174,23 @@ def preprocess(src, out, min_sharpness=0.0, min_brightness=45.0):
         w.writerows(rows)
     _review_sheet(thumbs, out / "review_sheet.jpg")
     counts = {s: sum(r["status"] == s for r in rows) for s in ("ok", "manual", "check", "skipped")}
-    print(f"{len(files)} photos -> {counts}  |  cropped photos in {out / 'images'}  |  look at {out / 'review_sheet.jpg'}")
+    print(f"{len(files)} photos -> {counts}  |  cropped photos in {out / 'images'}  |  look at review_sheet*.jpg in {out}")
     for r in rows:
         if r["status"] in ("check", "skipped"):
             print(f"  {r['status']:<8} {r['source']}: {r['note']}")
     return rows
 
 
-def _review_sheet(thumbs, path, tw=240, cols=5):
+def _review_sheet(thumbs, path, tw=240, cols=5, per_page=40):
+    """review_sheet.jpg, or review_sheet_01.jpg, _02 ... when there are more than `per_page` photos."""
+    if len(thumbs) > per_page:
+        for k in range(0, len(thumbs), per_page):
+            _review_page(thumbs[k:k + per_page], path.with_name(f"{path.stem}_{k // per_page + 1:02d}{path.suffix}"), tw, cols)
+    else:
+        _review_page(thumbs, path, tw, cols)
+
+
+def _review_page(thumbs, path, tw=240, cols=5):
     colour = {"ok": (0, 200, 0), "manual": (0, 150, 255), "check": (255, 150, 0), "skipped": (230, 0, 0)}
     tiles = []
     for name, img, box, status in thumbs:

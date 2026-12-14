@@ -288,6 +288,42 @@ McNemar p = 0.003, so the gap is real at this test size. Without pretraining tha
 pretraining far more than CNNs. Pretraining lifted MobileNetV2 from 91.9% to 98.3%.
 `results/module_d_cnn_vs_vit_scratch_128px/`
 
+### Own Bengaluru photos (held-out set, Slide 6) and fine-tuning
+
+335 phone photos from 33 days (Sep 2024 - Dec 2026), mostly taken at 5-7 pm. `cloudsense.preprocess` cropped away
+buildings, trees and rooftops (332 kept; 2 unreadable files and 1 night photo skipped). Each crop was labelled with the
+6 Cloud-ImVN classes; 17 truly mixed crops were excluded, leaving 315. **The labels are a first pass and still need
+checking** (`results/module_a_bengaluru_finetune/labels.csv`).
+
+Fine-tuning used 5-fold cross-validation **by day**: each day's photos are tested by a model fine-tuned on the other
+days, so no test photo shares a day with a training photo. Each fine-tune also replays 300 Cloud-ImVN training images.
+
+| | own photos acc | macro-F1 | Cloud-ImVN test acc |
+|---|---|---|---|
+| before (Cloud-ImVN only) | 43.2% | 0.285 | 98.3% |
+| **after fine-tuning** (cross-validated) | **59.0%** | **0.427** | 96.7% (mean of folds) |
+
+| class | photos | F1 before | F1 after |
+|---|---|---|---|
+| clear sky | 68 | 0.20 | **0.79** |
+| patterned | 8 | 0.00 | 0.00 |
+| thin white | 19 | 0.33 | 0.37 |
+| thick white | 25 | 0.14 | 0.15 |
+| thick dark | 97 | 0.59 | 0.69 |
+| veil | 98 | 0.45 | 0.56 |
+
+What to take from it:
+- **Big domain gap:** 98.3% on Cloud-ImVN but 43% on real Bengaluru phone photos. Cloud-ImVN's "clear sky" is always
+  blue, so an evening clear sky (grey, orange) was read as veil or thick dark. Fine-tuning fixed most of that.
+- Patterned (8 photos) and thick white (25) are too rare in the photos to learn; more examples are needed.
+- Fine-tuning costs some Cloud-ImVN accuracy (98.3% -> 96.7%). The model trained on all 315 photos
+  (`runs/mobilenetv2_bengaluru/best.pt`) scored 94.9% there, so it was **not** made the app's default: pick it in the
+  app sidebar ("Classifier checkpoint") for evening photos.
+- The photos themselves are not in the repo (they are your gallery); the crops are in `data/bengaluru/images/`.
+
+To redo it after correcting labels: edit `data/bengaluru/labels.csv` (column `label`; use `exclude` to drop a photo)
+and run `python -m cloudsense.finetune --own data/bengaluru`.
+
 ### Module C - LSTM
 
 Implemented and tested end to end on synthetic time-lapses only. No real numbers yet: it needs your own time-lapse
@@ -301,9 +337,9 @@ Implemented and tested end to end on synthetic time-lapses only. No real numbers
 - **Module D's pretrained ViT run is still to do** on your machine (see above). Report it next to MobileNetV2's 98.3%.
 - **Module B counts ground as cloud** on photos with a horizon (SWIMSEG has no ground). Use sky-only photos.
 - The U-Net was trained for 10 epochs, not 40, because of CPU time. More epochs on a GPU may help a little.
-- No Bengaluru held-out test set yet (Slide 6 plans one). Until then, all numbers are on public datasets.
-- Cloud-ImVN is easy for a pretrained CNN (98%), and about half of it is near-copies of other images; the split
-  keeps copies together, but expect lower accuracy on your own photos.
+- The Bengaluru labels were proposed by eye and still need your check; the 59% depends on them.
+- Cloud-ImVN is a curated, mostly-midday dataset; on real evening phone photos accuracy falls to 43% (59% after
+  fine-tuning). Report both.
 - The weather hints are rules of thumb, not a forecast.
 - `cloudsense/synthetic.py` is for tests and demos only. Do not train the real models on it.
 
