@@ -6,8 +6,22 @@ Short names:
   vit-tiny          -> vit_tiny_patch16_224
   resnet18, effnet (efficientnet_b0), or any other timm model name.
 """
+from pathlib import Path
+
 import timm
 import torch
+
+WEIGHTS_DIR = Path("weights")
+
+
+def local_weights(arch):
+    """A weights file you downloaded yourself, e.g. weights/mobilenetv2_100_ra-b33bc2c4.pth.
+    Used only when timm cannot download the weights itself (offline or blocked network)."""
+    if WEIGHTS_DIR.is_dir():
+        for f in sorted(WEIGHTS_DIR.iterdir()):
+            if f.suffix in {".pth", ".pt", ".bin", ".safetensors", ".npz"} and f.name.startswith(arch.split(".")[0]):
+                return f
+    return None
 
 ALIASES = {
     "cnn": "mobilenetv2_100",
@@ -28,12 +42,18 @@ def build_model(name, num_classes, pretrained=True, img_size=224, dropout=0.3):
     kw = {"drop_rate": dropout}
     if "vit" in arch or "deit" in arch:
         kw["img_size"] = img_size
+    if pretrained and local_weights(arch):
+        f = local_weights(arch)
+        print(f"loading ImageNet weights for {arch} from {f}")
+        return timm.create_model(arch, pretrained=True, num_classes=num_classes,
+                                 pretrained_cfg_overlay={"file": str(f)}, **kw), arch
     try:
         model = timm.create_model(arch, pretrained=pretrained, num_classes=num_classes, **kw)
     except Exception as e:  # offline / weights unavailable
         if not pretrained:
             raise
-        print(f"[warn] could not load pretrained weights for {arch} ({type(e).__name__}); training from scratch instead")
+        print(f"[warn] could not load pretrained weights for {arch} ({type(e).__name__}); training from scratch instead. "
+              f"Fix: download the weights file into weights/ (see README)")
         model = timm.create_model(arch, pretrained=False, num_classes=num_classes, **kw)
     return model, arch
 

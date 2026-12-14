@@ -9,3 +9,5 @@ raw/
 runs/
 smoke_out/
 *.pt
+weights/
+runs_*/

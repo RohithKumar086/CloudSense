@@ -1,0 +1,31 @@
+{
+  "img_size": 256,
+  "base": 32,
+  "depth": 4,
+  "threshold": 0.5,
+  "invert": false,
+  "train_seconds": 4068.083477973938,
+  "best_val_iou": 0.7982793725420204,
+  "epochs": 10,
+  "split": "grouped by date (17 groups)",
+  "split_sizes": {
+    "train": 673,
+    "val": 181,
+    "test": 159
+  },
+  "test_groups": [
+    "20140623",
+    "20140626",
+    "20140821",
+    "20140929",
+    "20150227",
+    "20150709"
+  ],
+  "test": {
+    "iou": 0.8434287609829538,
+    "dice": 0.9150652076549142,
+    "pixel_acc": 0.8896581301899076,
+    "coverage_mae_pp": 9.721220964155856,
+    "coverage_bias_pp": 4.103357087141313
+  }
+}

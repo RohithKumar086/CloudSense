@@ -54,6 +54,9 @@ python smoke_test.py             # should end with: ALL STEPS PASSED
 - Every new terminal needs `.venv\Scripts\activate` again before you run anything.
 - `smoke_test.py` builds tiny fake-sky datasets and runs every module end to end in a few minutes. It only checks
   that your install works. Its accuracy numbers mean nothing for real clouds, and it writes only to `smoke_out/`.
+- Pretrained (ImageNet) weights download automatically the first time you train. If your network blocks that, put the
+  weights file in a `weights/` folder and it is used instead, e.g. MobileNetV2:
+  `weights/mobilenetv2_100_ra-b33bc2c4.pth` from timm's GitHub release `v0.1-weights`.
 - PyTorch installs CPU-only by default. For an NVIDIA GPU, install the CUDA build from pytorch.org first
   (training is then several times faster). Check with `python -c "import torch; print(torch.cuda.is_available())"`.
 
@@ -63,8 +66,14 @@ python smoke_test.py             # should end with: ALL STEPS PASSED
 |---|---|---|
 | A, D | **Cloud-ImVN 1.0** (`Cloud-ImVN_1_0.rar`, inner folder `Swimcat-extend`) - 2,100 images, 6 classes: clear sky, patterned, thin white, thick white, thick dark, veil | one folder per class |
 | A, D (optional) | **CCSN** - 2,543 images, 11 classes | one folder per class |
-| B | **SWIMSEG** - 1,013 sky images + binary cloud masks (download link in the CloudSegNet repo README) | `data/SWIMSEG/images/*.png` + `data/SWIMSEG/GTmaps/*_GT.png` |
+| B | **SWIMSEG** - 1,013 daytime sky images (600x600) + binary cloud masks, from vintage.winklerbros.net/swimseg.html | `data/SWIMSEG/images/*.png`, `data/SWIMSEG/GTmaps/*_GT.png`, `data/SWIMSEG/metadata.csv` |
 | C | your own Bengaluru time-lapse (phone or webcam pointed at the sky) | `data/seqs/<day>/frame_00001.jpg ...` |
+
+The Winkler datasets (SWIMSEG, SWIMCAT, SWINSEG, SWINySEG, SHWIMSEG) come as password-protected zips; the authors
+email the password when you request them. Only SWIMSEG is used: night images (SWINSEG, SWINySEG) are out of scope
+(Slide 6), and SHWIMSEG is a different HDR camera set-up. Keep SWIMSEG's `metadata.csv`: its 1,013 images are crops
+of the sky taken at only 33 moments on 17 days, so the U-Net split puts **whole days** on one side
+(`segmentation.group_by: date`). A random split would test on near-copies of training images.
 
 Clean the classification data first. It removes exact duplicates (which leak between train and test) and pictures
 filed under two classes:
@@ -211,40 +220,76 @@ Keep anything that loads a model inside a `@st.cache_resource` function, for the
 | A newly trained model doesn't show | Restart the app, or clear the cache from the app menu |
 | Time-lapse error "need at least 8 frames" | Upload 8 or more frames; the LSTM looks at the last 8 |
 
-## 6. Results so far
+## 6. Results
 
-Trained in a CPU-only cloud workspace that **could not download ImageNet weights**, so both models below were
-trained **from scratch at 128 px for 15 epochs** (everything else as in `config.yaml`: dropout 0.3, class-weighted
-loss, group-aware split). On your machine `pretrained: true` applies, which should raise both scores, the ViT's most.
-Re-run `python -m cloudsense.compare` and use those numbers for the report. Files are in `results/cloud_imvn/`.
+Trained in a CPU-only cloud workspace (2 cores, no GPU). Files are in `results/`.
 
-**Modules A vs D on Cloud-ImVN (6 classes, 2,064 images, 295 test images, group-aware split)**
+### Module A - MobileNetV2 on Cloud-ImVN (as on the slides)
+
+3x224x224, ImageNet weights, dropout 0.3, class-weighted loss, 15 epochs, group-aware split
+(1,474 train / 295 val / 295 test). `results/module_a_mobilenetv2_224/`
+
+| test accuracy | macro-F1 | errors | train time (CPU) |
+|---|---|---|---|
+| **98.3%** | **0.983** | 5 of 295 | 28 min |
+
+Per-class F1: clear sky 1.00, patterned 1.00, thin white 0.97, thick white 0.97, thick dark 0.98, veil 0.98.
+The 5 mistakes: 3 thick white read as thin white, 2 veil read as thick dark.
+Grad-CAM on unseen test photos (`results/figures/gradcam_mobilenetv2.png`) puts the heat on the cloud bodies.
+
+### Module B - U-Net on SWIMSEG
+
+3x256x256, 4 down + 4 up blocks (7.8M parameters), BCE + Dice, **10 epochs** (CPU time limit; `config.yaml` says
+40, use that on a GPU). Split by day: 673 train / 181 val / **159 test images from 6 days never seen in training**.
+`results/module_b_unet_swimseg/`
+
+| method (same 159 test images) | IoU | Dice | pixel acc | coverage error | within ±2 oktas |
+|---|---|---|---|---|---|
+| **U-Net** | **0.843** | **0.915** | 0.890 | 9.7 pp | **93.1%** |
+| colour threshold (NRBR + Otsu) | 0.842 | 0.914 | 0.886 | 10.7 pp | 87.4% |
+
+For reference, SegCloud (paper [8] on Slide 4) reports 90.9% within ±2 oktas on its own data.
+
+What to take from it:
+- On SWIMSEG, the U-Net is only slightly better than the colour threshold per pixel, but clearly better on the
+  number that matters for oktas (93% vs 87% within ±2 oktas). SWIMSEG is all sky, which is the easy case for colour.
+- It is a little conservative on faint, wispy cloud (it reads 4 percentage points high on average overall, but misses
+  thin edges in some images: `results/module_b_unet_swimseg/examples.png`).
+- **Both methods count ground as cloud** on ordinary photos with a horizon
+  (`results/figures/unet_vs_colour_on_ordinary_photos.png`). SWIMSEG contains no ground, so the U-Net never learnt
+  it. Use sky-only photos (camera pointed up, or crop to the sky).
+
+### Module D - CNN vs ViT
+
+ViT-Small's pretrained weights are only on huggingface.co, which the training workspace could not reach, so the
+pretrained comparison still has to be run on your machine: `python -m cloudsense.compare`. A fair like-for-like
+comparison was run with **both models from scratch** (same split, 128 px, 15 epochs):
 
 | model | test acc (95% CI) | macro-F1 | params | CPU ms/img |
 |---|---|---|---|---|
-| MobileNetV2 (A) | **91.9%** (88.5-94.9) | 0.918 | 2.2M | 8 |
-| ViT-Small/16 (D) | 85.4% (81.4-89.5) | 0.855 | 21.6M | 27 |
+| MobileNetV2 | **91.9%** (88.5-94.9) | 0.918 | 2.2M | 8 |
+| ViT-Small/16 | 85.4% (81.4-89.5) | 0.855 | 21.6M | 27 |
 
-MobileNetV2 was right on 29 images the ViT missed, the ViT on 10 the CNN missed (McNemar p = 0.003), so the gap is
-real at this test size. Without pretraining that is expected: ViTs need pretraining far more than CNNs. Hardest
-classes for both: thin white and thick white clouds (`results/cloud_imvn/*_confusion_matrix.png`).
+McNemar p = 0.003, so the gap is real at this test size. Without pretraining that is expected: ViTs depend on
+pretraining far more than CNNs. Pretraining lifted MobileNetV2 from 91.9% to 98.3%.
+`results/module_d_cnn_vs_vit_scratch_128px/`
 
-Grad-CAM on the trained MobileNetV2: `results/figures/gradcam_mobilenetv2.png`. The heat sits on the cloud bodies
-for patterned, thin white and thick dark clouds.
+### Module C - LSTM
 
-**Module B (U-Net)** and **Module C (LSTM)**: implemented and tested end to end on synthetic data only. No real
-numbers yet - they need SWIMSEG masks and a real time-lapse (section 7).
+Implemented and tested end to end on synthetic time-lapses only. No real numbers yet: it needs your own time-lapse
+(SWIMSEG is not a time-lapse - at most 5 shots of one view per day).
 
 ## 7. Things to be upfront about in your report
 
-- **Module B has not been trained on real masks yet.** The U-Net code is tested only on synthetic skies (where its
-  masks match the truth closely, which proves the code, not real accuracy). Train it on SWIMSEG and report test
-  IoU, Dice and coverage error from `runs/unet/metrics.json`. Until then the app uses the colour-threshold fallback,
-  which counts ground, trees and sea as cloud and reads black-and-white photos as 100%
-  (`results/figures/coverage_real_photos.png`).
-- **Module C has only seen synthetic time-lapses.** Its score must be compared with the two baselines it prints
-  ("always steady" and "extend the recent trend"); if it doesn't beat them, say so. Its labels mean "will coverage
-  rise?", not "will it rain?".
+- **Module C has only seen synthetic time-lapses.** Record a Bengaluru sky time-lapse, train it, and compare its
+  score with the two baselines it prints ("always steady" and "extend the recent trend"). If it doesn't beat them,
+  say so. Its labels mean "will coverage rise?", not "will it rain?".
+- **Module D's pretrained ViT run is still to do** on your machine (see above). Report it next to MobileNetV2's 98.3%.
+- **Module B counts ground as cloud** on photos with a horizon (SWIMSEG has no ground). Use sky-only photos.
+- The U-Net was trained for 10 epochs, not 40, because of CPU time. More epochs on a GPU may help a little.
+- No Bengaluru held-out test set yet (Slide 6 plans one). Until then, all numbers are on public datasets.
+- Cloud-ImVN is easy for a pretrained CNN (98%), and about half of it is near-copies of other images; the split
+  keeps copies together, but expect lower accuracy on your own photos.
 - The weather hints are rules of thumb, not a forecast.
 - `cloudsense/synthetic.py` is for tests and demos only. Do not train the real models on it.
 

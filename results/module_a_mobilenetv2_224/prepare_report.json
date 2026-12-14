@@ -1,0 +1,21 @@
+{
+  "before": {
+    "A-Clear Sky": 350,
+    "B-Patterned Clouds": 350,
+    "C-Thin White Clouds": 350,
+    "D-Thick White Clouds": 350,
+    "E-Thick Dark Clouds": 350,
+    "F-Veil Clouds": 350
+  },
+  "after": {
+    "A-Clear Sky": 349,
+    "B-Patterned Clouds": 346,
+    "C-Thin White Clouds": 331,
+    "D-Thick White Clouds": 349,
+    "E-Thick Dark Clouds": 347,
+    "F-Veil Clouds": 342
+  },
+  "duplicates_removed": 36,
+  "images_dropped_for_label_conflict": 0,
+  "conflicting_groups": []
+}
