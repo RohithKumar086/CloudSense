@@ -6,8 +6,14 @@ __pycache__/
 # datasets and training output stay local (copy summary files into results/ if you want them in git)
 data/
 raw/
-runs/
+runs/*
+!runs/registry.json
+!runs/mobilenetv2/
+runs/mobilenetv2/*
+!runs/mobilenetv2/best.pt
+!runs/unet/
+runs/unet/*
+!runs/unet/best.pt
 smoke_out/
-*.pt
 weights/
 runs_*/

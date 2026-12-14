@@ -1,0 +1,23 @@
+{
+  "classifier": {
+    "checkpoint": "runs/mobilenetv2/best.pt",
+    "registered": "2026-12-14 21:18:13",
+    "metrics": {
+      "test_acc": 0.9830508474576272,
+      "test_macro_f1": 0.9829505255710532
+    },
+    "arch": "mobilenetv2_100",
+    "data": "data/Cloud-ImVN"
+  },
+  "segmenter": {
+    "checkpoint": "runs/unet/best.pt",
+    "registered": "2026-12-14 22:47:16",
+    "metrics": {
+      "test_iou": 0.8434287609829538,
+      "test_dice": 0.9150652076549142,
+      "coverage_mae_pp": 9.721220964155856
+    },
+    "arch": "unet",
+    "data": "data/SWIMSEG"
+  }
+}

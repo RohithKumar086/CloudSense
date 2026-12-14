@@ -89,7 +89,9 @@ group-aware by default (`data.group_split` in `config.yaml`): all copies of a ph
 
 ## 3. Train the models
 
-Trained models are **not in the repo** (too big for GitHub), so train them once on your machine. Each command saves
+The repo already includes the two trained models from section 6 (`runs/mobilenetv2/best.pt` for Module A and
+`runs/unet/best.pt` for Module B, registered in `runs/registry.json`), so the app works straight after setup.
+Retrain only if you want to change something. Each command saves
 its best model in `runs/` and records it in `runs/registry.json`. The prediction script and the app read that file,
 so you never have to type a model path. The first run downloads ImageNet weights, so you need internet.
 
