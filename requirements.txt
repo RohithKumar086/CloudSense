@@ -11,3 +11,4 @@ matplotlib
 tqdm
 opencv-python-headless
 streamlit
+pillow-heif

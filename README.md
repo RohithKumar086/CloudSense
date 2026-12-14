@@ -133,6 +133,18 @@ python -m cloudsense.buildup predict --frames data/seqs/day1   # building / stea
 
 Always run modules as `python -m cloudsense.<name>` from the project folder, not `python cloudsense/<name>.py`.
 
+### Test on your own photos (Bengaluru held-out set, Slide 6)
+
+```powershell
+python -m cloudsense.preprocess --src "C:\Users\<you>\Pictures\sky" --out data/bengaluru
+```
+
+Rotates each photo the way the phone shows it, removes location/camera data, drops exact duplicates and night
+photos, and **crops away buildings, trees and ground** (the largest square of sky above them). Output:
+`data/bengaluru/images/` (small JPGs, max 1024 px), `crops.csv` and `review_sheet.jpg` - green box = fine,
+orange = check it. To fix a crop, edit its row in `crops.csv` (set `status` to `manual`) and run the command again.
+Then `python -m cloudsense.predict data/bengaluru/images/photo_001.jpg`, or upload them in the app.
+
 ### Use it from your own Python code
 
 Everything goes through one object, `InferenceService`. It reads `config.yaml`, loads the registered models once,
