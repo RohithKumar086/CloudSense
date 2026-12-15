@@ -1,5 +1,5 @@
 {
-  "n_photos": 315,
+  "n_photos": 320,
   "n_days": 33,
   "folds": 5,
   "epochs": 6,
@@ -7,8 +7,8 @@
   "replay": 5000,
   "before": {
     "own": {
-      "acc": 0.43174603174603177,
-      "macro_f1": 0.2850183448838158
+      "acc": 0.465625,
+      "macro_f1": 0.31199950535018856
     },
     "cloud_imvn_test": {
       "acc": 0.9830508474576272,
@@ -17,55 +17,55 @@
   },
   "after_cv": {
     "own": {
-      "acc": 0.6603174603174603,
-      "macro_f1": 0.48395433123793546
+      "acc": 0.63125,
+      "macro_f1": 0.4423246138421137
     },
     "cloud_imvn_test": {
-      "acc": 0.9823728813559323,
-      "macro_f1": 0.9823788052676219
+      "acc": 0.9810169491525423,
+      "macro_f1": 0.981053715472498
     }
   },
   "final_model_cloud_imvn_test": {
-    "acc": 0.9864406779661017,
-    "macro_f1": 0.9864216404594032
+    "acc": 0.976271186440678,
+    "macro_f1": 0.9760703656794988
   },
   "final_registered": true,
   "per_class": [
     {
       "index": "A-Clear Sky",
-      "photos": 68,
-      "F1 before": 0.2,
-      "F1 after": 0.83
+      "photos": 75,
+      "F1 before": 0.18,
+      "F1 after": 0.82
     },
     {
       "index": "B-Patterned Clouds",
-      "photos": 8,
+      "photos": 13,
       "F1 before": 0.0,
-      "F1 after": 0.17
+      "F1 after": 0.11
     },
     {
       "index": "C-Thin White Clouds",
-      "photos": 19,
-      "F1 before": 0.33,
-      "F1 after": 0.33
+      "photos": 17,
+      "F1 before": 0.38,
+      "F1 after": 0.19
     },
     {
       "index": "D-Thick White Clouds",
-      "photos": 25,
-      "F1 before": 0.14,
+      "photos": 31,
+      "F1 before": 0.16,
       "F1 after": 0.18
     },
     {
       "index": "E-Thick Dark Clouds",
-      "photos": 97,
-      "F1 before": 0.59,
-      "F1 after": 0.75
+      "photos": 105,
+      "F1 before": 0.66,
+      "F1 after": 0.72
     },
     {
       "index": "F-Veil Clouds",
-      "photos": 98,
-      "F1 before": 0.45,
-      "F1 after": 0.64
+      "photos": 79,
+      "F1 before": 0.49,
+      "F1 after": 0.63
     }
   ]
 }

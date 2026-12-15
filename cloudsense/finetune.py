@@ -88,7 +88,7 @@ def run(own, base=None, imvn=None, folds=5, epochs=6, lr=1e-4, replay=5000, batc
     _, ck = load_checkpoint(base, "cpu")
     classes, size = ck["classes"], ck["img_size"]
     cfg_data = load_config(config)["data"]
-    imvn = imvn or (reg.entry("classifier") or {}).get("data") or cfg_data["dir"]
+    imvn = imvn or cfg_data["dir"]
 
     own = Path(own)
     lab = pd.read_csv(own / "labels.csv", dtype=str)
@@ -188,7 +188,7 @@ def main():
     ap.add_argument("--config", default="config.yaml")
     ap.add_argument("--own", required=True, help="folder with images/ and labels.csv")
     ap.add_argument("--base", default=None, help="classifier to start from (default: registered)")
-    ap.add_argument("--imvn", default=None, help="Cloud-ImVN folder (default: the one the classifier was trained on)")
+    ap.add_argument("--imvn", default=None, help="Cloud-ImVN folder (default: data.dir in config.yaml)")
     ap.add_argument("--folds", type=int, default=5)
     ap.add_argument("--epochs", type=int, default=6)
     ap.add_argument("--lr", type=float, default=1e-4)

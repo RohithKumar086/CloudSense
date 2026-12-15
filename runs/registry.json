@@ -1,11 +1,11 @@
 {
   "classifier": {
     "checkpoint": "runs/mobilenetv2_bengaluru/best.pt",
-    "registered": "2026-12-15 11:48:47",
+    "registered": "2026-12-15 20:31:08",
     "metrics": {
-      "test_acc": 0.9864406779661017,
-      "test_macro_f1": 0.9864216404594032,
-      "own_cv_acc": 0.6603174603174603
+      "test_acc": 0.976271186440678,
+      "test_macro_f1": 0.9760703656794988,
+      "own_cv_acc": 0.63125
     },
     "arch": "mobilenetv2_100",
     "data": "data/Cloud-ImVN + data/bengaluru"

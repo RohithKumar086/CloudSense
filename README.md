@@ -280,21 +280,21 @@ Both with ImageNet weights, 3x224x224, dropout 0.3, class-weighted loss, 15 epoc
 
 | model | Cloud-ImVN test acc (95% CI) | macro-F1 | own Bengaluru photos acc (95% CI) | params | file | CPU ms/img | train (CPU) |
 |---|---|---|---|---|---|---|---|
-| MobileNetV2 | 98.3% (96.6-99.7) | 0.983 | 43.2% (37.8-48.6) | 2.2M | 9 MB | 18 | 28 min |
-| ViT-Small/16 | **99.3%** (98.3-100) | **0.993** | **54.3%** (48.6-59.7) | 21.7M | 87 MB | 70 | 62 min |
+| MobileNetV2 | 98.3% (96.6-99.7) | 0.983 | 46.6% (41.2-52.2) | 2.2M | 9 MB | 18 | 28 min |
+| ViT-Small/16 | **99.3%** (98.3-100) | **0.993** | 49.7% (44.4-55.0) | 21.7M | 87 MB | 70 | 62 min |
 
-(Own photos = the 315 labelled Bengaluru photos, neither model fine-tuned on them.)
+(Own photos = the 320 labelled Bengaluru photos, labels checked by hand; neither model fine-tuned on them.)
 
 What to take from it:
 - **On Cloud-ImVN they are comparable.** The ViT was right on 4 images the CNN missed and the CNN on 1 the ViT
   missed (McNemar p = 0.375) - not distinguishable from chance with 295 test images.
-- **On real Bengaluru photos the ViT generalises clearly better:** 54.3% vs 43.2%; it was right on 56 photos the CNN
-  missed, the CNN on 21 the ViT missed (McNemar p = 0.0001). It is better on thick dark (F1 0.72 vs 0.59), veil
-  (0.57 vs 0.45) and clear sky (0.32 vs 0.20).
+- **On real Bengaluru photos they are also comparable:** 49.7% vs 46.6%. The ViT was right on 41 photos the CNN
+  missed and the CNN on 31 the ViT missed (McNemar p = 0.289). (With the first-pass labels the ViT looked clearly
+  better, 54% vs 43%; checking the labels by hand removed most of that gap.)
 - **The price:** 10x the parameters, 10x the file size and about 4x slower per image on CPU.
 - Pretraining matters far more for the ViT: from scratch at 128 px it reached only 85.4% (vs 91.9% for MobileNetV2,
   `results/module_d_cnn_vs_vit_scratch_128px/`); pretrained it is the best model.
-- The app keeps MobileNetV2 as its default (fast, and fine-tuned on the Bengaluru photos, where it reaches 66.0%).
+- The app keeps MobileNetV2 as its default (fast, and fine-tuned on the Bengaluru photos, where it reaches 63.1%).
   The ViT is not in the repo (87 MB); train it with `python -m cloudsense.compare --models mobilenetv2 vit-small`
   and pick "ViT-Small (D)" in the app sidebar. Fine-tuning the ViT on the Bengaluru photos is the obvious next step.
 
@@ -302,40 +302,42 @@ What to take from it:
 
 335 phone photos from 33 days (Sep 2024 - Dec 2026), mostly taken at 5-7 pm. `cloudsense.preprocess` cropped away
 buildings, trees and rooftops (332 kept; 2 unreadable files and 1 night photo skipped). Each crop was labelled with the
-6 Cloud-ImVN classes; 17 truly mixed crops were excluded, leaving 315. **The labels are a first pass and still need
-checking** (`results/module_a_bengaluru_finetune/labels.csv`).
+6 Cloud-ImVN classes and the labels were then **checked and corrected by hand** (38 changed); 12 truly mixed crops are
+excluded, leaving **320** (`results/module_a_bengaluru_finetune/labels.csv`).
 
 Fine-tuning used 5-fold cross-validation **by day**: each day's photos are tested by a model fine-tuned on the other
-days, so no test photo shares a day with a training photo. Each fine-tune also replays Cloud-ImVN training images so
-the model keeps what it learnt there (6 epochs, lr 1e-4, class-weighted loss).
+days, so no test photo shares a day with a training photo. Each fine-tune starts from the Cloud-ImVN MobileNetV2 and
+replays all 1,474 Cloud-ImVN training images so the model keeps what it learnt there (6 epochs, lr 1e-4,
+class-weighted loss).
 
 | | own photos acc | macro-F1 | Cloud-ImVN test acc |
 |---|---|---|---|
-| before (Cloud-ImVN only) | 43.2% | 0.285 | 98.3% |
-| fine-tuned, replaying 300 Cloud-ImVN images | 59.0% | 0.427 | 96.7% |
-| **fine-tuned, replaying all 1,474** (cross-validated) | **66.0%** | **0.484** | **98.2%** |
-| final model on all 315 own photos (app default) | - | - | **98.6%** |
+| before (Cloud-ImVN only) | 46.6% | 0.312 | 98.3% |
+| **after fine-tuning** (cross-validated) | **63.1%** | **0.442** | **98.1%** (mean of folds) |
+| final model on all 320 own photos (app default) | - | - | 97.6% |
+
+Per fold (each = 5-8 unseen days): 69.6%, 45.9%, 63.9%, 75.0%, 58.2%.
 
 | class | photos | F1 before | F1 after |
 |---|---|---|---|
-| clear sky | 68 | 0.20 | **0.83** |
-| patterned | 8 | 0.00 | 0.17 |
-| thin white | 19 | 0.33 | 0.33 |
-| thick white | 25 | 0.14 | 0.18 |
-| thick dark | 97 | 0.59 | 0.75 |
-| veil | 98 | 0.45 | 0.64 |
+| clear sky | 75 | 0.18 | **0.82** |
+| patterned | 13 | 0.00 | 0.11 |
+| thin white | 17 | 0.38 | 0.19 |
+| thick white | 31 | 0.16 | 0.18 |
+| thick dark | 105 | 0.66 | 0.72 |
+| veil | 79 | 0.49 | 0.63 |
 
 What to take from it:
 - **Big domain gap:** 98.3% on Cloud-ImVN but 43% on real Bengaluru phone photos. Cloud-ImVN's "clear sky" is always
   blue, so an evening clear sky (grey, orange) was read as veil or thick dark. Fine-tuning fixed most of that.
-- **Replay matters:** mixing in all of Cloud-ImVN's training images while fine-tuning gave higher accuracy on the
-  new photos (66% vs 59%) *and* no forgetting (98.2% vs 96.7%).
+- **Replay matters:** with the first-pass labels, replaying only 300 Cloud-ImVN images during fine-tuning cost 1.6
+  points on Cloud-ImVN (98.3% -> 96.7%); replaying all of them cost nothing (`first_pass_labels/`).
 - The final model (`runs/mobilenetv2_bengaluru/best.pt`) is now the app's classifier. The original Cloud-ImVN-only
   model is still at `runs/mobilenetv2/best.pt`.
-- Patterned (8 photos), thin white (19) and thick white (25) are too rare in the photos to learn well; more examples
-  are needed. Accuracy varies a lot by day (51%-79% per fold).
+- Patterned (13 photos), thin white (17) and thick white (31) are too rare in the photos to learn well; thin white
+  even got worse. More examples of these are the main thing that would help. Accuracy varies a lot by day.
 - The photos themselves are not in the repo (they are your gallery); per-photo results are in
-  `results/module_a_bengaluru_finetune/per_photo.csv` (the 300-replay run is in `replay300/`).
+  `results/module_a_bengaluru_finetune/per_photo.csv` (runs with the first-pass labels are in `first_pass_labels/`).
 
 To redo it after correcting labels: edit `data/bengaluru/labels.csv` (column `label`; use `exclude` to drop a photo)
 and run `python -m cloudsense.finetune --own data/bengaluru --replay 5000`.
@@ -353,8 +355,7 @@ Implemented and tested end to end on synthetic time-lapses only. No real numbers
   say so. Its labels mean "will coverage rise?", not "will it rain?".
 - **Module B counts ground as cloud** on photos with a horizon (SWIMSEG has no ground). Use sky-only photos.
 - The U-Net was trained for 10 epochs, not 40, because of CPU time. More epochs on a GPU may help a little.
-- The Bengaluru labels were proposed by eye and still need your check; the 66% depends on them.
-- Cloud-ImVN is a curated, mostly-midday dataset; on real evening phone photos accuracy falls to 43% (66% after
+- Cloud-ImVN is a curated, mostly-midday dataset; on real evening phone photos accuracy falls to 46.6% (63.1% after
   fine-tuning). Report both.
 - The weather hints are rules of thumb, not a forecast.
 - `cloudsense/synthetic.py` is for tests and demos only. Do not train the real models on it.
