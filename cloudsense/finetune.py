@@ -49,6 +49,21 @@ class LabelledImages(Dataset):
         return self.tf(Image.open(self.paths[i]).convert("RGB")), self.targets[i]
 
 
+@torch.no_grad()
+def predict_probs(model, paths, size, dev, tta=False, batch_size=32):
+    """Softmax probabilities per photo. tta=True averages the photo and its mirror image."""
+    model.eval()
+    loader = DataLoader(LabelledImages(paths, [0] * len(paths), eval_tf(size)), batch_size)
+    out = []
+    for x, _ in loader:
+        x = x.to(dev)
+        p = torch.softmax(model(x), 1)
+        if tta:
+            p = (p + torch.softmax(model(x.flip(-1)), 1)) / 2
+        out.append(p.cpu().numpy())
+    return np.concatenate(out)
+
+
 def scores(y, p, n):
     return {"acc": float((y == p).mean()), "macro_f1": float(f1_score(y, p, average="macro", labels=range(n), zero_division=0))}
 
@@ -81,7 +96,7 @@ def finetune_once(base, train_sets, dev, epochs, lr, batch_size, n_classes, seed
 
 
 def run(own, base=None, imvn=None, folds=5, epochs=6, lr=1e-4, replay=5000, batch_size=32, seed=42, out="runs/finetune",
-        registry_dir="runs", device=None, config="config.yaml"):
+        registry_dir="runs", device=None, config="config.yaml", tta=False, final=True, final_dir=None, register=True):
     dev = pick_device(device)
     reg = ModelRegistry(registry_dir)
     base = base or reg.get("classifier")
@@ -112,14 +127,15 @@ def run(own, base=None, imvn=None, folds=5, epochs=6, lr=1e-4, replay=5000, batc
     replay_set = Subset(imvn_train_aug, rng.choice(len(imvn_train_aug), min(replay, len(imvn_train_aug)), replace=False))
     imvn_test = loaders["test"]
 
-    own_eval = DataLoader(LabelledImages(paths, y, eval_tf(size)), batch_size=batch_size)
     base_model, _ = load_checkpoint(base, dev)
-    _, p_before = predict_loader(base_model, own_eval, dev)
+    prob_before = predict_probs(base_model, paths, size, dev, tta)
+    p_before = prob_before.argmax(1)
     yi, pi = predict_loader(base_model, imvn_test, dev)
     before = {"own": scores(y, p_before, len(classes)), "cloud_imvn_test": scores(yi, pi, len(classes))}
     print(f"BEFORE  own photos acc {before['own']['acc']:.3f} macroF1 {before['own']['macro_f1']:.3f} | "
           f"Cloud-ImVN test acc {before['cloud_imvn_test']['acc']:.3f}")
 
+    prob_after = np.zeros((len(y), len(classes)), dtype=np.float32)
     p_after = np.full(len(y), -1)
     fold_of = np.full(len(y), -1)
     imvn_after = []
@@ -128,7 +144,8 @@ def run(own, base=None, imvn=None, folds=5, epochs=6, lr=1e-4, replay=5000, batc
     for f, (tr, te) in enumerate(StratifiedGroupKFold(k, shuffle=True, random_state=seed).split(paths, y, days)):
         model, _ = finetune_once(base, [LabelledImages([paths[i] for i in tr], y[tr], train_tf(size)), replay_set],
                                  dev, epochs, lr, batch_size, len(classes), seed + f)
-        _, p = predict_loader(model, DataLoader(LabelledImages([paths[i] for i in te], y[te], eval_tf(size)), batch_size), dev)
+        prob_after[te] = predict_probs(model, [paths[i] for i in te], size, dev, tta)
+        p = prob_after[te].argmax(1)
         p_after[te], fold_of[te] = p, f
         yi, pi = predict_loader(model, imvn_test, dev)
         imvn_after.append(scores(yi, pi, len(classes)))
@@ -148,36 +165,44 @@ def run(own, base=None, imvn=None, folds=5, epochs=6, lr=1e-4, replay=5000, batc
     pd.DataFrame({"name": lab["name"], "taken": lab["taken"], "label": lab["label"],
                   "before": [classes[i] for i in p_before], "after_cv": [classes[i] for i in p_after],
                   "fold": fold_of + 1}).to_csv(out / "per_photo.csv", index=False)
+    # class probabilities (cross-validated) - lets runs of different models be averaged into an ensemble
+    probs = pd.DataFrame(prob_after, columns=classes)
+    probs.insert(0, "name", lab["name"])
+    probs.to_csv(out / "probs_after_cv.csv", index=False)
     f1b = f1_score(y, p_before, average=None, labels=range(len(classes)), zero_division=0)
     f1a = f1_score(y, p_after, average=None, labels=range(len(classes)), zero_division=0)
     per_class = pd.DataFrame({"photos": np.bincount(y, minlength=len(classes)), "F1 before": f1b.round(2),
                               "F1 after": f1a.round(2)}, index=classes)
 
     # final model on all own photos
-    final, _ = finetune_once(base, [LabelledImages(paths, y, train_tf(size)), replay_set], dev, epochs, lr, batch_size,
-                             len(classes), seed)
-    yi, pi = predict_loader(final, imvn_test, dev)
-    final_imvn = scores(yi, pi, len(classes))
-    fdir = Path(registry_dir) / "mobilenetv2_bengaluru"
-    fdir.mkdir(parents=True, exist_ok=True)
-    save_checkpoint(fdir / "best.pt", final, ck["arch"], classes, size, dropout=ck.get("dropout", 0.0))
-    keep = final_imvn["acc"] >= before["cloud_imvn_test"]["acc"] - 0.01
-    if keep:
-        reg.register("classifier", fdir / "best.pt",
-                     {"test_acc": final_imvn["acc"], "test_macro_f1": final_imvn["macro_f1"],
-                      "own_cv_acc": after["own"]["acc"]}, arch=ck["arch"], data=f"{imvn} + {own}")
-    results = {"n_photos": int(len(y)), "n_days": int(len(set(days))), "folds": k, "epochs": epochs, "lr": lr,
-               "replay": replay, "before": before, "after_cv": after, "final_model_cloud_imvn_test": final_imvn,
+    final_imvn, keep, fdir = None, False, None
+    if final:
+        final_model, _ = finetune_once(base, [LabelledImages(paths, y, train_tf(size)), replay_set], dev, epochs, lr,
+                                       batch_size, len(classes), seed)
+        yi, pi = predict_loader(final_model, imvn_test, dev)
+        final_imvn = scores(yi, pi, len(classes))
+        fdir = Path(final_dir or Path(registry_dir) / f"{ck['arch'].split('_')[0]}_bengaluru")
+        fdir.mkdir(parents=True, exist_ok=True)
+        save_checkpoint(fdir / "best.pt", final_model, ck["arch"], classes, size, dropout=ck.get("dropout", 0.0))
+        keep = register and final_imvn["acc"] >= before["cloud_imvn_test"]["acc"] - 0.01
+        if keep:
+            role = "vit" if "vit" in ck["arch"] else "classifier"
+            reg.register(role, fdir / "best.pt",
+                         {"test_acc": final_imvn["acc"], "test_macro_f1": final_imvn["macro_f1"],
+                          "own_cv_acc": after["own"]["acc"]}, arch=ck["arch"], data=f"{imvn} + {own}")
+    results = {"base": str(base), "arch": ck["arch"], "tta": tta, "n_photos": int(len(y)), "n_days": int(len(set(days))),
+               "folds": k, "epochs": epochs, "lr": lr, "replay": replay, "before": before, "after_cv": after, "final_model_cloud_imvn_test": final_imvn,
                "final_registered": bool(keep), "per_class": per_class.reset_index().to_dict("records")}
     (out / "results.json").write_text(json.dumps(results, indent=2))
     md = [f"# Fine-tuning on own photos ({len(y)} photos, {len(set(days))} days, {k}-fold by day)\n",
           "| | own photos acc | own photos macro-F1 | Cloud-ImVN test acc |", "|---|---|---|---|",
           f"| before (trained on Cloud-ImVN only) | {before['own']['acc']:.3f} | {before['own']['macro_f1']:.3f} | {before['cloud_imvn_test']['acc']:.3f} |",
           f"| after fine-tuning (cross-validated) | {after['own']['acc']:.3f} | {after['own']['macro_f1']:.3f} | {after['cloud_imvn_test']['acc']:.3f} (mean of folds) |",
-          f"| final model (all own photos) | - | - | {final_imvn['acc']:.3f} |", "",
+          f"| final model (all own photos) | - | - | {final_imvn['acc']:.3f} |" if final_imvn else "", "",
           "## Per class", "", "| class | photos | F1 before | F1 after |", "|---|---|---|---|"]
     md += [f"| {c} | {r['photos']} | {r['F1 before']:.2f} | {r['F1 after']:.2f} |" for c, r in per_class.iterrows()]
-    md += ["", f"Final model {'registered as the app classifier' if keep else 'NOT registered (lost accuracy on Cloud-ImVN)'}: {fdir / 'best.pt'}"]
+    if final:
+        md += ["", f"Final model {'registered' if keep else 'NOT registered'}: {fdir / 'best.pt'}"]
     (out / "report.md").write_text("\n".join(md) + "\n")
     print("\n".join(md))
     return results
@@ -195,10 +220,15 @@ def main():
     ap.add_argument("--replay", type=int, default=5000,
                     help="Cloud-ImVN training images mixed into each fine-tune (default: all of them; 300 forgets more)")
     ap.add_argument("--out", default=None, help="default: <registry dir>/finetune")
+    ap.add_argument("--tta", action="store_true", help="average each prediction over the photo and its mirror image")
+    ap.add_argument("--no-final", action="store_true", help="only the cross-validation, no final model")
+    ap.add_argument("--final-dir", default=None, help="where to save the final model (default: runs/<arch>_bengaluru)")
+    ap.add_argument("--no-register", action="store_true", help="do not register the final model")
     a = ap.parse_args()
     reg_dir = load_config(a.config)["registry"]["dir"]
     run(a.own, a.base, a.imvn, a.folds, a.epochs, a.lr, a.replay, out=a.out or f"{reg_dir}/finetune",
-        registry_dir=reg_dir, config=a.config)
+        registry_dir=reg_dir, config=a.config, tta=a.tta, final=not a.no_final, final_dir=a.final_dir,
+        register=not a.no_register)
 
 
 if __name__ == "__main__":

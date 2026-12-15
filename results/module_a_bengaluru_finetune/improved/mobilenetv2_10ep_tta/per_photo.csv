@@ -1,0 +1,321 @@
+name,taken,label,before,after_cv,fold
+photo_001,2024-09-17 17:18,D-Thick White Clouds,E-Thick Dark Clouds,C-Thin White Clouds,5
+photo_002,2024-09-17 17:18,E-Thick Dark Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,5
+photo_003,2024-09-17 17:18,E-Thick Dark Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,5
+photo_004,2024-09-17 17:20,B-Patterned Clouds,C-Thin White Clouds,C-Thin White Clouds,5
+photo_005,2024-09-17 17:20,C-Thin White Clouds,C-Thin White Clouds,C-Thin White Clouds,5
+photo_006,2024-09-17 17:20,C-Thin White Clouds,C-Thin White Clouds,C-Thin White Clouds,5
+photo_007,2024-09-17 17:21,C-Thin White Clouds,C-Thin White Clouds,D-Thick White Clouds,5
+photo_008,2024-09-17 18:04,D-Thick White Clouds,C-Thin White Clouds,C-Thin White Clouds,5
+photo_009,2024-09-17 18:04,D-Thick White Clouds,C-Thin White Clouds,C-Thin White Clouds,5
+photo_010,2024-09-17 18:04,D-Thick White Clouds,C-Thin White Clouds,C-Thin White Clouds,5
+photo_012,2024-09-22 17:57,F-Veil Clouds,D-Thick White Clouds,F-Veil Clouds,2
+photo_013,2024-09-22 17:57,F-Veil Clouds,D-Thick White Clouds,F-Veil Clouds,2
+photo_014,2024-09-22 18:03,F-Veil Clouds,F-Veil Clouds,F-Veil Clouds,2
+photo_015,2024-09-22 18:12,F-Veil Clouds,F-Veil Clouds,E-Thick Dark Clouds,2
+photo_016,2024-09-22 18:12,F-Veil Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,2
+photo_017,2024-10-02 18:18,E-Thick Dark Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,2
+photo_018,2024-10-02 18:19,E-Thick Dark Clouds,F-Veil Clouds,F-Veil Clouds,2
+photo_019,2024-10-02 18:19,E-Thick Dark Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,2
+photo_020,2024-10-02 18:19,E-Thick Dark Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,2
+photo_021,2024-10-02 18:19,E-Thick Dark Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,2
+photo_022,2024-10-02 18:19,E-Thick Dark Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,2
+photo_023,2024-10-02 18:19,E-Thick Dark Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,2
+photo_024,2024-10-02 18:20,E-Thick Dark Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,2
+photo_025,2024-10-02 18:20,E-Thick Dark Clouds,E-Thick Dark Clouds,F-Veil Clouds,2
+photo_026,2024-10-02 18:21,E-Thick Dark Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,2
+photo_027,2024-10-02 18:21,E-Thick Dark Clouds,C-Thin White Clouds,E-Thick Dark Clouds,2
+photo_028,2024-10-02 18:21,E-Thick Dark Clouds,C-Thin White Clouds,E-Thick Dark Clouds,2
+photo_029,2024-10-02 18:22,E-Thick Dark Clouds,C-Thin White Clouds,E-Thick Dark Clouds,2
+photo_030,2024-10-02 18:24,E-Thick Dark Clouds,E-Thick Dark Clouds,F-Veil Clouds,2
+photo_031,2024-10-02 18:24,E-Thick Dark Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,2
+photo_032,2024-10-02 18:24,E-Thick Dark Clouds,E-Thick Dark Clouds,F-Veil Clouds,2
+photo_033,2024-10-02 18:24,E-Thick Dark Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,2
+photo_034,2024-10-06 18:05,F-Veil Clouds,F-Veil Clouds,F-Veil Clouds,3
+photo_035,2024-10-06 18:05,F-Veil Clouds,F-Veil Clouds,F-Veil Clouds,3
+photo_036,2024-10-06 18:05,F-Veil Clouds,F-Veil Clouds,F-Veil Clouds,3
+photo_037,2024-10-12 15:49,E-Thick Dark Clouds,E-Thick Dark Clouds,D-Thick White Clouds,4
+photo_038,2024-10-12 15:49,E-Thick Dark Clouds,E-Thick Dark Clouds,D-Thick White Clouds,4
+photo_039,2024-10-12 15:51,E-Thick Dark Clouds,E-Thick Dark Clouds,D-Thick White Clouds,4
+photo_040,2024-10-12 15:51,E-Thick Dark Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,4
+photo_041,2024-10-12 15:52,E-Thick Dark Clouds,E-Thick Dark Clouds,D-Thick White Clouds,4
+photo_042,2024-10-12 17:46,E-Thick Dark Clouds,F-Veil Clouds,F-Veil Clouds,4
+photo_043,2024-10-12 17:46,E-Thick Dark Clouds,F-Veil Clouds,F-Veil Clouds,4
+photo_044,2024-10-12 17:46,E-Thick Dark Clouds,F-Veil Clouds,F-Veil Clouds,4
+photo_045,2024-10-12 17:47,F-Veil Clouds,F-Veil Clouds,F-Veil Clouds,4
+photo_046,2024-10-12 17:47,F-Veil Clouds,F-Veil Clouds,F-Veil Clouds,4
+photo_047,2024-10-12 17:47,F-Veil Clouds,F-Veil Clouds,F-Veil Clouds,4
+photo_048,2024-10-12 17:47,F-Veil Clouds,F-Veil Clouds,F-Veil Clouds,4
+photo_049,2024-10-12 17:49,B-Patterned Clouds,F-Veil Clouds,F-Veil Clouds,4
+photo_050,2024-10-13 15:43,E-Thick Dark Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,5
+photo_051,2024-10-13 15:43,E-Thick Dark Clouds,E-Thick Dark Clouds,D-Thick White Clouds,5
+photo_052,2024-10-13 15:43,E-Thick Dark Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,5
+photo_053,2024-10-13 15:43,F-Veil Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,5
+photo_054,2024-10-13 15:43,E-Thick Dark Clouds,D-Thick White Clouds,D-Thick White Clouds,5
+photo_055,2024-10-13 15:43,E-Thick Dark Clouds,D-Thick White Clouds,D-Thick White Clouds,5
+photo_056,2024-10-13 15:44,E-Thick Dark Clouds,E-Thick Dark Clouds,D-Thick White Clouds,5
+photo_057,2024-10-13 15:44,E-Thick Dark Clouds,D-Thick White Clouds,E-Thick Dark Clouds,5
+photo_058,2024-10-13 15:44,E-Thick Dark Clouds,D-Thick White Clouds,D-Thick White Clouds,5
+photo_059,2024-10-13 15:44,E-Thick Dark Clouds,D-Thick White Clouds,D-Thick White Clouds,5
+photo_060,2024-10-13 15:45,E-Thick Dark Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,5
+photo_061,2024-10-13 17:48,F-Veil Clouds,F-Veil Clouds,F-Veil Clouds,5
+photo_062,2024-10-13 17:48,F-Veil Clouds,F-Veil Clouds,A-Clear Sky,5
+photo_063,2024-10-13 17:50,D-Thick White Clouds,F-Veil Clouds,F-Veil Clouds,5
+photo_065,2024-10-13 17:50,B-Patterned Clouds,A-Clear Sky,D-Thick White Clouds,5
+photo_066,2024-10-13 17:50,C-Thin White Clouds,D-Thick White Clouds,D-Thick White Clouds,5
+photo_067,2024-10-13 17:51,D-Thick White Clouds,D-Thick White Clouds,D-Thick White Clouds,5
+photo_069,2024-10-13 17:51,A-Clear Sky,A-Clear Sky,A-Clear Sky,5
+photo_070,2024-10-13 17:51,A-Clear Sky,A-Clear Sky,A-Clear Sky,5
+photo_071,2024-10-13 18:05,F-Veil Clouds,C-Thin White Clouds,C-Thin White Clouds,5
+photo_072,2024-10-13 18:05,F-Veil Clouds,F-Veil Clouds,F-Veil Clouds,5
+photo_073,2024-10-17 17:53,F-Veil Clouds,D-Thick White Clouds,E-Thick Dark Clouds,1
+photo_074,2024-10-17 17:53,F-Veil Clouds,D-Thick White Clouds,E-Thick Dark Clouds,1
+photo_075,2024-10-17 17:53,F-Veil Clouds,D-Thick White Clouds,D-Thick White Clouds,1
+photo_076,2024-10-17 17:53,C-Thin White Clouds,F-Veil Clouds,B-Patterned Clouds,1
+photo_077,2024-10-17 17:53,F-Veil Clouds,D-Thick White Clouds,E-Thick Dark Clouds,1
+photo_078,2024-10-17 17:53,F-Veil Clouds,D-Thick White Clouds,E-Thick Dark Clouds,1
+photo_079,2024-10-18 18:07,F-Veil Clouds,F-Veil Clouds,F-Veil Clouds,5
+photo_080,2024-11-10 08:56,A-Clear Sky,F-Veil Clouds,A-Clear Sky,4
+photo_081,2024-11-10 08:56,A-Clear Sky,A-Clear Sky,A-Clear Sky,4
+photo_082,2024-11-10 08:56,A-Clear Sky,F-Veil Clouds,A-Clear Sky,4
+photo_083,2024-11-10 08:56,A-Clear Sky,F-Veil Clouds,A-Clear Sky,4
+photo_084,2024-11-10 17:31,A-Clear Sky,F-Veil Clouds,A-Clear Sky,4
+photo_085,2024-11-10 17:31,A-Clear Sky,F-Veil Clouds,A-Clear Sky,4
+photo_086,2024-11-24 18:01,F-Veil Clouds,F-Veil Clouds,F-Veil Clouds,4
+photo_087,2024-11-24 18:01,F-Veil Clouds,F-Veil Clouds,F-Veil Clouds,4
+photo_088,2024-11-24 18:01,A-Clear Sky,F-Veil Clouds,F-Veil Clouds,4
+photo_089,2024-12-29 17:38,E-Thick Dark Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,1
+photo_090,2024-12-29 17:38,E-Thick Dark Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,1
+photo_091,2024-12-29 17:38,C-Thin White Clouds,C-Thin White Clouds,E-Thick Dark Clouds,1
+photo_092,2024-12-29 17:39,C-Thin White Clouds,D-Thick White Clouds,D-Thick White Clouds,1
+photo_093,2025-01-25 18:23,F-Veil Clouds,F-Veil Clouds,F-Veil Clouds,1
+photo_094,2025-01-25 18:23,F-Veil Clouds,F-Veil Clouds,A-Clear Sky,1
+photo_095,2025-01-25 18:24,F-Veil Clouds,F-Veil Clouds,F-Veil Clouds,1
+photo_096,2025-01-26 18:32,F-Veil Clouds,F-Veil Clouds,A-Clear Sky,3
+photo_097,2025-01-26 18:33,F-Veil Clouds,F-Veil Clouds,A-Clear Sky,3
+photo_098,2025-01-26 18:37,A-Clear Sky,F-Veil Clouds,A-Clear Sky,3
+photo_099,2025-01-26 18:37,A-Clear Sky,F-Veil Clouds,A-Clear Sky,3
+photo_100,2025-01-26 18:38,A-Clear Sky,F-Veil Clouds,A-Clear Sky,3
+photo_101,2025-06-02 18:42,F-Veil Clouds,F-Veil Clouds,F-Veil Clouds,3
+photo_102,2025-06-02 18:42,F-Veil Clouds,F-Veil Clouds,F-Veil Clouds,3
+photo_103,2025-06-02 18:42,F-Veil Clouds,F-Veil Clouds,F-Veil Clouds,3
+photo_104,2025-06-02 18:42,F-Veil Clouds,F-Veil Clouds,F-Veil Clouds,3
+photo_105,2025-06-02 18:42,F-Veil Clouds,F-Veil Clouds,F-Veil Clouds,3
+photo_106,2025-06-02 18:43,F-Veil Clouds,F-Veil Clouds,F-Veil Clouds,3
+photo_107,2025-06-02 18:43,F-Veil Clouds,F-Veil Clouds,F-Veil Clouds,3
+photo_108,2025-08-24 18:20,D-Thick White Clouds,E-Thick Dark Clouds,D-Thick White Clouds,2
+photo_109,2025-08-24 18:21,C-Thin White Clouds,C-Thin White Clouds,C-Thin White Clouds,2
+photo_110,2025-08-24 18:21,C-Thin White Clouds,E-Thick Dark Clouds,D-Thick White Clouds,2
+photo_111,2025-08-24 18:21,C-Thin White Clouds,E-Thick Dark Clouds,D-Thick White Clouds,2
+photo_112,2025-08-24 18:22,D-Thick White Clouds,D-Thick White Clouds,D-Thick White Clouds,2
+photo_113,2025-08-24 18:22,E-Thick Dark Clouds,E-Thick Dark Clouds,D-Thick White Clouds,2
+photo_114,2025-08-24 18:22,E-Thick Dark Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,2
+photo_115,2025-09-19 18:25,F-Veil Clouds,F-Veil Clouds,F-Veil Clouds,1
+photo_116,2025-09-19 18:25,F-Veil Clouds,E-Thick Dark Clouds,F-Veil Clouds,1
+photo_117,2025-09-19 18:25,F-Veil Clouds,E-Thick Dark Clouds,F-Veil Clouds,1
+photo_118,2025-09-19 18:25,F-Veil Clouds,F-Veil Clouds,F-Veil Clouds,1
+photo_119,2025-09-19 18:26,F-Veil Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,1
+photo_120,2025-09-19 18:26,F-Veil Clouds,E-Thick Dark Clouds,F-Veil Clouds,1
+photo_121,2025-09-25 17:46,D-Thick White Clouds,C-Thin White Clouds,F-Veil Clouds,4
+photo_122,2025-09-29 16:25,E-Thick Dark Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,1
+photo_123,2025-09-29 16:25,E-Thick Dark Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,1
+photo_124,2025-09-29 16:25,E-Thick Dark Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,1
+photo_125,2025-09-29 16:25,E-Thick Dark Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,1
+photo_126,2025-09-29 16:25,E-Thick Dark Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,1
+photo_127,2025-09-29 16:25,E-Thick Dark Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,1
+photo_128,2025-09-29 16:25,E-Thick Dark Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,1
+photo_129,2025-09-29 16:27,E-Thick Dark Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,1
+photo_130,2025-09-29 16:27,E-Thick Dark Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,1
+photo_131,2025-09-29 16:27,E-Thick Dark Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,1
+photo_132,2025-09-29 16:36,E-Thick Dark Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,1
+photo_133,2025-09-29 16:36,E-Thick Dark Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,1
+photo_134,2025-09-29 16:36,E-Thick Dark Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,1
+photo_135,2025-09-29 16:37,E-Thick Dark Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,1
+photo_136,2025-09-29 16:37,E-Thick Dark Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,1
+photo_137,2025-09-29 16:42,D-Thick White Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,1
+photo_138,2025-09-29 16:42,D-Thick White Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,1
+photo_139,2025-09-29 16:42,D-Thick White Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,1
+photo_140,2025-09-29 16:56,E-Thick Dark Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,1
+photo_141,2025-09-29 16:56,E-Thick Dark Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,1
+photo_142,2025-09-29 17:10,D-Thick White Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,1
+photo_143,2025-09-29 17:10,D-Thick White Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,1
+photo_144,2025-09-29 17:55,A-Clear Sky,A-Clear Sky,A-Clear Sky,1
+photo_145,2025-09-29 17:55,A-Clear Sky,A-Clear Sky,A-Clear Sky,1
+photo_146,2025-09-29 17:55,A-Clear Sky,C-Thin White Clouds,C-Thin White Clouds,1
+photo_147,2025-09-29 17:55,A-Clear Sky,F-Veil Clouds,A-Clear Sky,1
+photo_148,2025-09-29 17:55,A-Clear Sky,F-Veil Clouds,A-Clear Sky,1
+photo_149,2025-09-29 17:59,A-Clear Sky,F-Veil Clouds,A-Clear Sky,1
+photo_150,2025-09-29 17:59,A-Clear Sky,F-Veil Clouds,A-Clear Sky,1
+photo_151,2025-09-29 17:59,A-Clear Sky,F-Veil Clouds,A-Clear Sky,1
+photo_152,2025-09-29 17:59,A-Clear Sky,F-Veil Clouds,A-Clear Sky,1
+photo_153,2025-09-29 18:01,A-Clear Sky,F-Veil Clouds,A-Clear Sky,1
+photo_154,2025-09-29 18:01,A-Clear Sky,F-Veil Clouds,A-Clear Sky,1
+photo_155,2025-09-29 18:01,A-Clear Sky,F-Veil Clouds,A-Clear Sky,1
+photo_156,2025-09-29 18:02,A-Clear Sky,F-Veil Clouds,A-Clear Sky,1
+photo_157,2025-09-29 18:02,A-Clear Sky,F-Veil Clouds,A-Clear Sky,1
+photo_158,2025-09-29 18:02,A-Clear Sky,F-Veil Clouds,A-Clear Sky,1
+photo_159,2025-09-29 18:02,A-Clear Sky,C-Thin White Clouds,C-Thin White Clouds,1
+photo_160,2025-09-29 18:02,A-Clear Sky,F-Veil Clouds,C-Thin White Clouds,1
+photo_161,2025-09-29 18:03,A-Clear Sky,F-Veil Clouds,C-Thin White Clouds,1
+photo_162,2025-09-29 18:03,B-Patterned Clouds,F-Veil Clouds,B-Patterned Clouds,1
+photo_163,2025-09-29 18:03,B-Patterned Clouds,D-Thick White Clouds,B-Patterned Clouds,1
+photo_164,2025-09-29 18:03,A-Clear Sky,F-Veil Clouds,A-Clear Sky,1
+photo_165,2025-09-29 18:03,A-Clear Sky,F-Veil Clouds,A-Clear Sky,1
+photo_166,2025-09-29 18:05,A-Clear Sky,F-Veil Clouds,A-Clear Sky,1
+photo_167,2025-09-29 18:05,A-Clear Sky,F-Veil Clouds,A-Clear Sky,1
+photo_168,2025-09-29 18:24,A-Clear Sky,F-Veil Clouds,A-Clear Sky,1
+photo_169,2025-09-29 18:24,A-Clear Sky,F-Veil Clouds,A-Clear Sky,1
+photo_170,2025-09-29 18:24,A-Clear Sky,F-Veil Clouds,A-Clear Sky,1
+photo_171,2025-09-29 18:24,A-Clear Sky,F-Veil Clouds,A-Clear Sky,1
+photo_172,2025-09-29 18:25,A-Clear Sky,F-Veil Clouds,A-Clear Sky,1
+photo_173,2025-09-29 18:25,A-Clear Sky,F-Veil Clouds,A-Clear Sky,1
+photo_174,2025-09-29 18:25,A-Clear Sky,F-Veil Clouds,A-Clear Sky,1
+photo_175,2025-09-29 18:26,A-Clear Sky,F-Veil Clouds,A-Clear Sky,1
+photo_176,2025-09-29 18:35,A-Clear Sky,F-Veil Clouds,A-Clear Sky,1
+photo_177,2025-09-29 18:35,A-Clear Sky,E-Thick Dark Clouds,A-Clear Sky,1
+photo_178,2025-09-29 18:35,A-Clear Sky,E-Thick Dark Clouds,A-Clear Sky,1
+photo_179,2025-09-29 18:35,A-Clear Sky,F-Veil Clouds,A-Clear Sky,1
+photo_180,2025-10-03 17:54,D-Thick White Clouds,E-Thick Dark Clouds,F-Veil Clouds,2
+photo_181,2025-10-03 17:54,D-Thick White Clouds,F-Veil Clouds,F-Veil Clouds,2
+photo_182,2025-10-03 17:56,E-Thick Dark Clouds,E-Thick Dark Clouds,F-Veil Clouds,2
+photo_183,2025-10-03 17:56,E-Thick Dark Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,2
+photo_184,2025-10-03 18:03,F-Veil Clouds,C-Thin White Clouds,C-Thin White Clouds,2
+photo_185,2025-10-03 18:03,F-Veil Clouds,C-Thin White Clouds,C-Thin White Clouds,2
+photo_186,2025-10-03 18:03,F-Veil Clouds,C-Thin White Clouds,E-Thick Dark Clouds,2
+photo_187,2025-10-03 18:07,F-Veil Clouds,C-Thin White Clouds,C-Thin White Clouds,2
+photo_188,2025-10-03 18:07,F-Veil Clouds,C-Thin White Clouds,C-Thin White Clouds,2
+photo_191,2025-10-03 18:08,D-Thick White Clouds,E-Thick Dark Clouds,D-Thick White Clouds,2
+photo_192,2025-10-03 18:09,D-Thick White Clouds,E-Thick Dark Clouds,D-Thick White Clouds,2
+photo_193,2025-10-03 18:09,D-Thick White Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,2
+photo_194,2025-10-03 18:09,D-Thick White Clouds,F-Veil Clouds,F-Veil Clouds,2
+photo_195,2025-10-04 18:17,A-Clear Sky,F-Veil Clouds,A-Clear Sky,2
+photo_196,2025-10-04 18:17,A-Clear Sky,F-Veil Clouds,A-Clear Sky,2
+photo_197,2026-06-14 18:41,F-Veil Clouds,F-Veil Clouds,F-Veil Clouds,3
+photo_198,2026-06-14 18:46,F-Veil Clouds,F-Veil Clouds,F-Veil Clouds,3
+photo_199,2026-06-14 18:47,F-Veil Clouds,F-Veil Clouds,F-Veil Clouds,3
+photo_200,2026-06-14 18:54,A-Clear Sky,F-Veil Clouds,A-Clear Sky,3
+photo_201,2026-06-14 18:54,A-Clear Sky,F-Veil Clouds,A-Clear Sky,3
+photo_202,2026-06-14 18:55,F-Veil Clouds,F-Veil Clouds,F-Veil Clouds,3
+photo_205,2026-06-25 18:56,A-Clear Sky,D-Thick White Clouds,A-Clear Sky,4
+photo_206,2026-06-25 18:57,D-Thick White Clouds,E-Thick Dark Clouds,A-Clear Sky,4
+photo_207,2026-06-25 18:57,F-Veil Clouds,F-Veil Clouds,F-Veil Clouds,4
+photo_208,2026-06-25 18:57,F-Veil Clouds,F-Veil Clouds,F-Veil Clouds,4
+photo_209,2026-06-25 18:57,F-Veil Clouds,F-Veil Clouds,F-Veil Clouds,4
+photo_210,2026-06-25 18:59,E-Thick Dark Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,4
+photo_211,2026-06-25 18:59,E-Thick Dark Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,4
+photo_212,2026-06-25 19:00,A-Clear Sky,A-Clear Sky,A-Clear Sky,4
+photo_213,2026-06-25 19:01,F-Veil Clouds,C-Thin White Clouds,F-Veil Clouds,4
+photo_215,2026-06-25 19:02,A-Clear Sky,F-Veil Clouds,A-Clear Sky,4
+photo_216,2026-06-25 19:02,A-Clear Sky,F-Veil Clouds,A-Clear Sky,4
+photo_217,2026-08-02 18:40,F-Veil Clouds,F-Veil Clouds,F-Veil Clouds,4
+photo_218,2026-08-02 18:40,F-Veil Clouds,F-Veil Clouds,F-Veil Clouds,4
+photo_219,2026-08-02 18:41,B-Patterned Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,4
+photo_220,2026-08-02 18:41,B-Patterned Clouds,C-Thin White Clouds,E-Thick Dark Clouds,4
+photo_221,2026-08-02 18:41,B-Patterned Clouds,C-Thin White Clouds,F-Veil Clouds,4
+photo_222,2026-08-02 18:42,F-Veil Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,4
+photo_223,2026-08-02 18:42,C-Thin White Clouds,C-Thin White Clouds,F-Veil Clouds,4
+photo_224,2026-08-02 18:42,C-Thin White Clouds,C-Thin White Clouds,C-Thin White Clouds,4
+photo_225,2026-08-02 18:43,C-Thin White Clouds,E-Thick Dark Clouds,B-Patterned Clouds,4
+photo_226,2026-08-02 18:43,C-Thin White Clouds,C-Thin White Clouds,F-Veil Clouds,4
+photo_227,2026-08-02 18:43,C-Thin White Clouds,C-Thin White Clouds,E-Thick Dark Clouds,4
+photo_228,2026-08-03 10:12,D-Thick White Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,3
+photo_229,2026-08-03 10:12,D-Thick White Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,3
+photo_230,2026-08-03 10:12,D-Thick White Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,3
+photo_231,2026-08-03 10:14,D-Thick White Clouds,E-Thick Dark Clouds,F-Veil Clouds,3
+photo_232,2026-08-03 10:14,D-Thick White Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,3
+photo_233,2026-08-03 10:15,D-Thick White Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,3
+photo_234,2026-08-03 10:15,D-Thick White Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,3
+photo_235,2026-08-03 10:15,D-Thick White Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,3
+photo_236,2026-08-03 10:15,D-Thick White Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,3
+photo_237,2026-08-03 10:15,D-Thick White Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,3
+photo_238,2026-08-05 15:36,F-Veil Clouds,F-Veil Clouds,F-Veil Clouds,2
+photo_239,2026-08-05 15:36,F-Veil Clouds,F-Veil Clouds,F-Veil Clouds,2
+photo_240,2026-08-05 15:36,F-Veil Clouds,F-Veil Clouds,F-Veil Clouds,2
+photo_241,2026-08-05 15:40,F-Veil Clouds,E-Thick Dark Clouds,F-Veil Clouds,2
+photo_242,2026-09-06 18:20,A-Clear Sky,E-Thick Dark Clouds,A-Clear Sky,5
+photo_243,2026-09-06 18:20,A-Clear Sky,E-Thick Dark Clouds,A-Clear Sky,5
+photo_244,2026-09-06 18:20,A-Clear Sky,F-Veil Clouds,F-Veil Clouds,5
+photo_245,2026-09-06 18:20,A-Clear Sky,F-Veil Clouds,A-Clear Sky,5
+photo_246,2026-09-06 18:20,A-Clear Sky,E-Thick Dark Clouds,A-Clear Sky,5
+photo_247,2026-09-06 18:20,A-Clear Sky,F-Veil Clouds,A-Clear Sky,5
+photo_248,2026-09-06 18:23,A-Clear Sky,F-Veil Clouds,A-Clear Sky,5
+photo_249,2026-09-06 18:23,A-Clear Sky,F-Veil Clouds,A-Clear Sky,5
+photo_250,2026-09-06 18:25,A-Clear Sky,F-Veil Clouds,A-Clear Sky,5
+photo_251,2026-09-06 18:25,A-Clear Sky,E-Thick Dark Clouds,A-Clear Sky,5
+photo_252,2026-09-06 18:31,F-Veil Clouds,F-Veil Clouds,F-Veil Clouds,5
+photo_253,2026-09-06 18:32,F-Veil Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,5
+photo_254,2026-09-06 18:33,F-Veil Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,5
+photo_255,2026-09-06 18:33,F-Veil Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,5
+photo_256,2026-09-06 18:33,F-Veil Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,5
+photo_257,2026-09-06 18:34,F-Veil Clouds,E-Thick Dark Clouds,F-Veil Clouds,5
+photo_258,2026-09-06 18:34,F-Veil Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,5
+photo_259,2026-09-06 18:34,F-Veil Clouds,F-Veil Clouds,F-Veil Clouds,5
+photo_260,2026-09-06 18:34,F-Veil Clouds,F-Veil Clouds,A-Clear Sky,5
+photo_261,2026-09-06 18:34,F-Veil Clouds,F-Veil Clouds,F-Veil Clouds,5
+photo_262,2026-09-20 18:23,E-Thick Dark Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,3
+photo_263,2026-09-20 18:23,E-Thick Dark Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,3
+photo_264,2026-09-20 18:25,E-Thick Dark Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,3
+photo_265,2026-09-20 18:25,E-Thick Dark Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,3
+photo_266,2026-09-20 18:26,E-Thick Dark Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,3
+photo_267,2026-09-20 18:26,E-Thick Dark Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,3
+photo_268,2026-09-20 18:27,E-Thick Dark Clouds,A-Clear Sky,E-Thick Dark Clouds,3
+photo_269,2026-09-20 18:27,E-Thick Dark Clouds,A-Clear Sky,E-Thick Dark Clouds,3
+photo_270,2026-09-20 18:27,E-Thick Dark Clouds,A-Clear Sky,E-Thick Dark Clouds,3
+photo_271,2026-09-20 18:27,E-Thick Dark Clouds,A-Clear Sky,E-Thick Dark Clouds,3
+photo_272,2026-09-20 18:27,E-Thick Dark Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,3
+photo_273,2026-09-20 18:28,E-Thick Dark Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,3
+photo_274,2026-09-20 18:28,E-Thick Dark Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,3
+photo_275,2026-09-20 18:29,E-Thick Dark Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,3
+photo_276,2026-09-20 18:29,E-Thick Dark Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,3
+photo_277,2026-09-20 18:29,E-Thick Dark Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,3
+photo_279,2026-09-27 17:59,E-Thick Dark Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,3
+photo_282,2026-09-27 17:59,E-Thick Dark Clouds,E-Thick Dark Clouds,F-Veil Clouds,3
+photo_283,2026-09-27 18:01,E-Thick Dark Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,3
+photo_284,2026-09-27 18:01,E-Thick Dark Clouds,E-Thick Dark Clouds,F-Veil Clouds,3
+photo_285,2026-09-27 18:01,E-Thick Dark Clouds,E-Thick Dark Clouds,F-Veil Clouds,3
+photo_286,2026-09-27 18:01,E-Thick Dark Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,3
+photo_287,2026-09-27 18:23,E-Thick Dark Clouds,C-Thin White Clouds,B-Patterned Clouds,3
+photo_288,2026-09-27 18:23,E-Thick Dark Clouds,C-Thin White Clouds,B-Patterned Clouds,3
+photo_289,2026-09-27 18:30,A-Clear Sky,F-Veil Clouds,A-Clear Sky,3
+photo_290,2026-09-27 18:32,A-Clear Sky,E-Thick Dark Clouds,A-Clear Sky,3
+photo_291,2026-09-27 18:32,A-Clear Sky,E-Thick Dark Clouds,A-Clear Sky,3
+photo_292,2026-09-27 18:32,C-Thin White Clouds,F-Veil Clouds,A-Clear Sky,3
+photo_293,2026-09-27 18:32,C-Thin White Clouds,F-Veil Clouds,A-Clear Sky,3
+photo_294,2026-09-27 18:32,A-Clear Sky,F-Veil Clouds,A-Clear Sky,3
+photo_295,2026-10-05 18:05,F-Veil Clouds,F-Veil Clouds,F-Veil Clouds,1
+photo_296,2026-10-05 18:05,F-Veil Clouds,F-Veil Clouds,F-Veil Clouds,1
+photo_297,2026-10-17 17:59,E-Thick Dark Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,4
+photo_298,2026-10-17 17:59,E-Thick Dark Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,4
+photo_299,2026-10-17 17:59,E-Thick Dark Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,4
+photo_300,2026-10-17 18:00,E-Thick Dark Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,4
+photo_301,2026-10-17 18:00,E-Thick Dark Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,4
+photo_302,2026-10-17 18:02,E-Thick Dark Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,4
+photo_303,2026-10-17 18:02,E-Thick Dark Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,4
+photo_304,2026-10-17 18:10,E-Thick Dark Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,4
+photo_305,2026-10-17 18:10,E-Thick Dark Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,4
+photo_310,2026-10-17 18:19,E-Thick Dark Clouds,C-Thin White Clouds,E-Thick Dark Clouds,4
+photo_311,2026-10-17 18:19,E-Thick Dark Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,4
+photo_312,2026-10-17 18:19,E-Thick Dark Clouds,C-Thin White Clouds,E-Thick Dark Clouds,4
+photo_313,2026-10-17 18:19,E-Thick Dark Clouds,C-Thin White Clouds,E-Thick Dark Clouds,4
+photo_314,2026-10-17 18:19,E-Thick Dark Clouds,C-Thin White Clouds,F-Veil Clouds,4
+photo_315,2026-10-17 18:20,E-Thick Dark Clouds,C-Thin White Clouds,E-Thick Dark Clouds,4
+photo_316,2026-10-17 18:20,E-Thick Dark Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,4
+photo_317,2026-11-06 17:48,E-Thick Dark Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,5
+photo_318,2026-11-06 17:48,E-Thick Dark Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,5
+photo_319,2026-11-06 17:49,E-Thick Dark Clouds,E-Thick Dark Clouds,E-Thick Dark Clouds,5
+photo_320,2026-11-15 16:46,F-Veil Clouds,F-Veil Clouds,F-Veil Clouds,4
+photo_321,2026-11-15 16:46,F-Veil Clouds,F-Veil Clouds,F-Veil Clouds,4
+photo_322,2026-11-15 17:52,F-Veil Clouds,F-Veil Clouds,F-Veil Clouds,4
+photo_323,2026-12-06 17:46,B-Patterned Clouds,F-Veil Clouds,A-Clear Sky,2
+photo_324,2026-12-06 17:46,B-Patterned Clouds,F-Veil Clouds,A-Clear Sky,2
+photo_325,2026-12-06 17:50,B-Patterned Clouds,F-Veil Clouds,F-Veil Clouds,2
+photo_326,2026-12-06 17:50,B-Patterned Clouds,F-Veil Clouds,F-Veil Clouds,2
+photo_327,2026-12-06 17:50,B-Patterned Clouds,F-Veil Clouds,A-Clear Sky,2
+photo_328,2026-12-06 17:58,F-Veil Clouds,F-Veil Clouds,F-Veil Clouds,2
+photo_329,2026-12-06 17:58,A-Clear Sky,F-Veil Clouds,F-Veil Clouds,2
+photo_330,2026-12-06 17:59,A-Clear Sky,F-Veil Clouds,F-Veil Clouds,2
+photo_331,2026-12-06 17:59,A-Clear Sky,F-Veil Clouds,F-Veil Clouds,2
+photo_332,2026-12-06 17:59,A-Clear Sky,E-Thick Dark Clouds,F-Veil Clouds,2
+photo_333,2026-12-06 17:59,A-Clear Sky,E-Thick Dark Clouds,F-Veil Clouds,2
+photo_334,2026-12-06 18:05,A-Clear Sky,F-Veil Clouds,F-Veil Clouds,2
+photo_335,2026-12-06 18:05,A-Clear Sky,E-Thick Dark Clouds,A-Clear Sky,2

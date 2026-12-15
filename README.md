@@ -318,6 +318,29 @@ class-weighted loss).
 
 Per fold (each = 5-8 unseen days): 69.6%, 45.9%, 63.9%, 75.0%, 58.2%.
 
+**Pushing it further** (same 5 folds by day, so the numbers are directly comparable; `results/module_a_bengaluru_finetune/improved/`):
+
+| model (cross-validated by day) | own photos acc | macro-F1 | Cloud-ImVN test acc |
+|---|---|---|---|
+| MobileNetV2, 6 epochs (above) | 63.1% | 0.442 | 98.1% |
+| MobileNetV2, 10 epochs + mirror-image averaging (TTA) | 64.7% | 0.474 | 98.2% |
+| ViT-Small/16, 6 epochs + TTA | 67.2% | 0.491 | 98.8% |
+| **ensemble: MobileNetV2 + ViT-Small, probabilities averaged (equal weights)** | **69.4%** | **0.509** | - |
+
+Ensemble per fold: 75.9%, 59.0%, 65.6%, 70.3%, 74.5%. Per-class F1: clear sky 0.88, veil 0.76, thick dark 0.75,
+thin white 0.28, thick white 0.22, patterned 0.17. The weights are equal on purpose: choosing them by looking at these
+results would tune on the test photos.
+
+```powershell
+python -m cloudsense.finetune --own data/bengaluru --base runs/mobilenetv2/best.pt --epochs 10 --tta --no-final --out runs/ft_mnv2_e10
+python -m cloudsense.finetune --own data/bengaluru --base runs/vit-small/best.pt --epochs 6 --tta --no-final --out runs/ft_vit_e6
+python -m cloudsense.ensemble --runs runs/ft_mnv2_e10 runs/ft_vit_e6
+```
+
+Where the remaining errors are: the three rare classes (patterned 13 photos, thin white 17, thick white 31) are still
+mostly wrong, and thick white / thick dark / veil blur into each other in evening light. More photos of the rare
+classes are the main thing that would raise the score further.
+
 | class | photos | F1 before | F1 after |
 |---|---|---|---|
 | clear sky | 75 | 0.18 | **0.82** |
@@ -378,6 +401,9 @@ cloudsense/
   buildup.py                Module C LSTM
   gradcam.py                GradCamExplainer
   prepare.py                duplicate / label-conflict cleaning
+  preprocess.py             crop own photos to the sky
+  finetune.py               fine-tune on own photos, cross-validated by day
+  ensemble.py               average cross-validated runs
   synthetic.py              fake skies for tests
 smoke_test.py               end-to-end install check
 results/                    reports and figures from the runs in section 6

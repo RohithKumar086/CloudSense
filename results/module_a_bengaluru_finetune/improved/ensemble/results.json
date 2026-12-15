@@ -1,0 +1,36 @@
+{
+  "runs": [
+    "runs/ft_mnv2_e10",
+    "runs/ft_vit_e6"
+  ],
+  "n_photos": 320,
+  "single": {
+    "runs/ft_mnv2_e10": {
+      "acc": 0.646875,
+      "macro_f1": 0.47447593069321253
+    },
+    "runs/ft_vit_e6": {
+      "acc": 0.671875,
+      "macro_f1": 0.49119859685600464
+    }
+  },
+  "ensemble": {
+    "acc": 0.69375,
+    "macro_f1": 0.5090165473598757
+  },
+  "per_fold": {
+    "1": 0.759493670886076,
+    "2": 0.5901639344262295,
+    "3": 0.6557377049180327,
+    "4": 0.703125,
+    "5": 0.7454545454545455
+  },
+  "per_class_f1": {
+    "A-Clear Sky": 0.878,
+    "B-Patterned Clouds": 0.174,
+    "C-Thin White Clouds": 0.276,
+    "D-Thick White Clouds": 0.218,
+    "E-Thick Dark Clouds": 0.75,
+    "F-Veil Clouds": 0.758
+  }
+}

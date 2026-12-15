@@ -1,0 +1,321 @@
+name,label,ensemble,confidence,fold
+photo_001,D-Thick White Clouds,C-Thin White Clouds,0.641,5
+photo_002,E-Thick Dark Clouds,E-Thick Dark Clouds,0.734,5
+photo_003,E-Thick Dark Clouds,E-Thick Dark Clouds,0.697,5
+photo_004,B-Patterned Clouds,C-Thin White Clouds,1.0,5
+photo_005,C-Thin White Clouds,C-Thin White Clouds,0.974,5
+photo_006,C-Thin White Clouds,C-Thin White Clouds,0.9,5
+photo_007,C-Thin White Clouds,D-Thick White Clouds,0.664,5
+photo_008,D-Thick White Clouds,C-Thin White Clouds,0.793,5
+photo_009,D-Thick White Clouds,C-Thin White Clouds,0.749,5
+photo_010,D-Thick White Clouds,C-Thin White Clouds,0.821,5
+photo_012,F-Veil Clouds,F-Veil Clouds,0.952,2
+photo_013,F-Veil Clouds,F-Veil Clouds,0.91,2
+photo_014,F-Veil Clouds,F-Veil Clouds,0.918,2
+photo_015,F-Veil Clouds,E-Thick Dark Clouds,0.758,2
+photo_016,F-Veil Clouds,E-Thick Dark Clouds,0.725,2
+photo_017,E-Thick Dark Clouds,E-Thick Dark Clouds,0.886,2
+photo_018,E-Thick Dark Clouds,F-Veil Clouds,0.652,2
+photo_019,E-Thick Dark Clouds,E-Thick Dark Clouds,0.991,2
+photo_020,E-Thick Dark Clouds,E-Thick Dark Clouds,0.991,2
+photo_021,E-Thick Dark Clouds,E-Thick Dark Clouds,0.871,2
+photo_022,E-Thick Dark Clouds,E-Thick Dark Clouds,0.899,2
+photo_023,E-Thick Dark Clouds,E-Thick Dark Clouds,0.96,2
+photo_024,E-Thick Dark Clouds,E-Thick Dark Clouds,0.617,2
+photo_025,E-Thick Dark Clouds,F-Veil Clouds,0.578,2
+photo_026,E-Thick Dark Clouds,E-Thick Dark Clouds,0.999,2
+photo_027,E-Thick Dark Clouds,E-Thick Dark Clouds,0.9,2
+photo_028,E-Thick Dark Clouds,E-Thick Dark Clouds,0.764,2
+photo_029,E-Thick Dark Clouds,E-Thick Dark Clouds,0.596,2
+photo_030,E-Thick Dark Clouds,E-Thick Dark Clouds,0.541,2
+photo_031,E-Thick Dark Clouds,E-Thick Dark Clouds,0.686,2
+photo_032,E-Thick Dark Clouds,E-Thick Dark Clouds,0.485,2
+photo_033,E-Thick Dark Clouds,E-Thick Dark Clouds,0.562,2
+photo_034,F-Veil Clouds,F-Veil Clouds,0.808,3
+photo_035,F-Veil Clouds,F-Veil Clouds,0.647,3
+photo_036,F-Veil Clouds,F-Veil Clouds,0.876,3
+photo_037,E-Thick Dark Clouds,E-Thick Dark Clouds,0.643,4
+photo_038,E-Thick Dark Clouds,E-Thick Dark Clouds,0.535,4
+photo_039,E-Thick Dark Clouds,E-Thick Dark Clouds,0.588,4
+photo_040,E-Thick Dark Clouds,E-Thick Dark Clouds,0.499,4
+photo_041,E-Thick Dark Clouds,E-Thick Dark Clouds,0.584,4
+photo_042,E-Thick Dark Clouds,F-Veil Clouds,0.907,4
+photo_043,E-Thick Dark Clouds,F-Veil Clouds,0.933,4
+photo_044,E-Thick Dark Clouds,F-Veil Clouds,0.825,4
+photo_045,F-Veil Clouds,F-Veil Clouds,0.831,4
+photo_046,F-Veil Clouds,F-Veil Clouds,0.777,4
+photo_047,F-Veil Clouds,F-Veil Clouds,0.662,4
+photo_048,F-Veil Clouds,D-Thick White Clouds,0.589,4
+photo_049,B-Patterned Clouds,F-Veil Clouds,0.612,4
+photo_050,E-Thick Dark Clouds,E-Thick Dark Clouds,0.795,5
+photo_051,E-Thick Dark Clouds,E-Thick Dark Clouds,0.511,5
+photo_052,E-Thick Dark Clouds,E-Thick Dark Clouds,0.774,5
+photo_053,F-Veil Clouds,E-Thick Dark Clouds,0.891,5
+photo_054,E-Thick Dark Clouds,E-Thick Dark Clouds,0.691,5
+photo_055,E-Thick Dark Clouds,E-Thick Dark Clouds,0.555,5
+photo_056,E-Thick Dark Clouds,E-Thick Dark Clouds,0.676,5
+photo_057,E-Thick Dark Clouds,E-Thick Dark Clouds,0.504,5
+photo_058,E-Thick Dark Clouds,E-Thick Dark Clouds,0.437,5
+photo_059,E-Thick Dark Clouds,E-Thick Dark Clouds,0.419,5
+photo_060,E-Thick Dark Clouds,E-Thick Dark Clouds,0.636,5
+photo_061,F-Veil Clouds,F-Veil Clouds,0.41,5
+photo_062,F-Veil Clouds,F-Veil Clouds,0.362,5
+photo_063,D-Thick White Clouds,C-Thin White Clouds,0.365,5
+photo_065,B-Patterned Clouds,D-Thick White Clouds,0.332,5
+photo_066,C-Thin White Clouds,D-Thick White Clouds,0.368,5
+photo_067,D-Thick White Clouds,D-Thick White Clouds,0.564,5
+photo_069,A-Clear Sky,A-Clear Sky,0.845,5
+photo_070,A-Clear Sky,A-Clear Sky,0.928,5
+photo_071,F-Veil Clouds,F-Veil Clouds,0.594,5
+photo_072,F-Veil Clouds,F-Veil Clouds,0.665,5
+photo_073,F-Veil Clouds,E-Thick Dark Clouds,0.708,1
+photo_074,F-Veil Clouds,E-Thick Dark Clouds,0.495,1
+photo_075,F-Veil Clouds,D-Thick White Clouds,0.515,1
+photo_076,C-Thin White Clouds,F-Veil Clouds,0.396,1
+photo_077,F-Veil Clouds,E-Thick Dark Clouds,0.685,1
+photo_078,F-Veil Clouds,E-Thick Dark Clouds,0.484,1
+photo_079,F-Veil Clouds,F-Veil Clouds,0.97,5
+photo_080,A-Clear Sky,A-Clear Sky,0.977,4
+photo_081,A-Clear Sky,A-Clear Sky,0.998,4
+photo_082,A-Clear Sky,A-Clear Sky,0.7,4
+photo_083,A-Clear Sky,A-Clear Sky,0.825,4
+photo_084,A-Clear Sky,A-Clear Sky,0.961,4
+photo_085,A-Clear Sky,A-Clear Sky,0.941,4
+photo_086,F-Veil Clouds,F-Veil Clouds,0.981,4
+photo_087,F-Veil Clouds,F-Veil Clouds,0.972,4
+photo_088,A-Clear Sky,F-Veil Clouds,0.989,4
+photo_089,E-Thick Dark Clouds,E-Thick Dark Clouds,0.652,1
+photo_090,E-Thick Dark Clouds,E-Thick Dark Clouds,0.607,1
+photo_091,C-Thin White Clouds,D-Thick White Clouds,0.479,1
+photo_092,C-Thin White Clouds,C-Thin White Clouds,0.424,1
+photo_093,F-Veil Clouds,F-Veil Clouds,0.755,1
+photo_094,F-Veil Clouds,F-Veil Clouds,0.642,1
+photo_095,F-Veil Clouds,F-Veil Clouds,0.917,1
+photo_096,F-Veil Clouds,F-Veil Clouds,0.694,3
+photo_097,F-Veil Clouds,F-Veil Clouds,0.542,3
+photo_098,A-Clear Sky,A-Clear Sky,0.99,3
+photo_099,A-Clear Sky,A-Clear Sky,0.986,3
+photo_100,A-Clear Sky,A-Clear Sky,0.857,3
+photo_101,F-Veil Clouds,F-Veil Clouds,0.975,3
+photo_102,F-Veil Clouds,F-Veil Clouds,0.956,3
+photo_103,F-Veil Clouds,F-Veil Clouds,0.976,3
+photo_104,F-Veil Clouds,F-Veil Clouds,0.975,3
+photo_105,F-Veil Clouds,F-Veil Clouds,0.881,3
+photo_106,F-Veil Clouds,F-Veil Clouds,0.868,3
+photo_107,F-Veil Clouds,F-Veil Clouds,0.95,3
+photo_108,D-Thick White Clouds,D-Thick White Clouds,0.892,2
+photo_109,C-Thin White Clouds,D-Thick White Clouds,0.511,2
+photo_110,C-Thin White Clouds,D-Thick White Clouds,0.801,2
+photo_111,C-Thin White Clouds,D-Thick White Clouds,0.681,2
+photo_112,D-Thick White Clouds,D-Thick White Clouds,0.532,2
+photo_113,E-Thick Dark Clouds,D-Thick White Clouds,0.6,2
+photo_114,E-Thick Dark Clouds,E-Thick Dark Clouds,0.593,2
+photo_115,F-Veil Clouds,F-Veil Clouds,0.972,1
+photo_116,F-Veil Clouds,F-Veil Clouds,0.868,1
+photo_117,F-Veil Clouds,F-Veil Clouds,0.746,1
+photo_118,F-Veil Clouds,F-Veil Clouds,0.802,1
+photo_119,F-Veil Clouds,F-Veil Clouds,0.657,1
+photo_120,F-Veil Clouds,F-Veil Clouds,0.812,1
+photo_121,D-Thick White Clouds,D-Thick White Clouds,0.31,4
+photo_122,E-Thick Dark Clouds,E-Thick Dark Clouds,0.999,1
+photo_123,E-Thick Dark Clouds,E-Thick Dark Clouds,0.999,1
+photo_124,E-Thick Dark Clouds,E-Thick Dark Clouds,0.941,1
+photo_125,E-Thick Dark Clouds,E-Thick Dark Clouds,0.992,1
+photo_126,E-Thick Dark Clouds,E-Thick Dark Clouds,0.974,1
+photo_127,E-Thick Dark Clouds,E-Thick Dark Clouds,0.86,1
+photo_128,E-Thick Dark Clouds,E-Thick Dark Clouds,0.963,1
+photo_129,E-Thick Dark Clouds,E-Thick Dark Clouds,0.993,1
+photo_130,E-Thick Dark Clouds,E-Thick Dark Clouds,0.994,1
+photo_131,E-Thick Dark Clouds,E-Thick Dark Clouds,0.913,1
+photo_132,E-Thick Dark Clouds,D-Thick White Clouds,0.484,1
+photo_133,E-Thick Dark Clouds,E-Thick Dark Clouds,0.646,1
+photo_134,E-Thick Dark Clouds,E-Thick Dark Clouds,0.695,1
+photo_135,E-Thick Dark Clouds,D-Thick White Clouds,0.57,1
+photo_136,E-Thick Dark Clouds,D-Thick White Clouds,0.598,1
+photo_137,D-Thick White Clouds,E-Thick Dark Clouds,0.519,1
+photo_138,D-Thick White Clouds,E-Thick Dark Clouds,0.808,1
+photo_139,D-Thick White Clouds,E-Thick Dark Clouds,0.808,1
+photo_140,E-Thick Dark Clouds,E-Thick Dark Clouds,0.965,1
+photo_141,E-Thick Dark Clouds,E-Thick Dark Clouds,0.945,1
+photo_142,D-Thick White Clouds,E-Thick Dark Clouds,0.634,1
+photo_143,D-Thick White Clouds,E-Thick Dark Clouds,0.492,1
+photo_144,A-Clear Sky,A-Clear Sky,0.768,1
+photo_145,A-Clear Sky,A-Clear Sky,0.716,1
+photo_146,A-Clear Sky,C-Thin White Clouds,0.588,1
+photo_147,A-Clear Sky,A-Clear Sky,0.924,1
+photo_148,A-Clear Sky,A-Clear Sky,0.572,1
+photo_149,A-Clear Sky,A-Clear Sky,0.978,1
+photo_150,A-Clear Sky,A-Clear Sky,0.993,1
+photo_151,A-Clear Sky,A-Clear Sky,0.974,1
+photo_152,A-Clear Sky,A-Clear Sky,0.968,1
+photo_153,A-Clear Sky,A-Clear Sky,0.985,1
+photo_154,A-Clear Sky,A-Clear Sky,0.996,1
+photo_155,A-Clear Sky,A-Clear Sky,0.992,1
+photo_156,A-Clear Sky,A-Clear Sky,0.444,1
+photo_157,A-Clear Sky,A-Clear Sky,0.968,1
+photo_158,A-Clear Sky,A-Clear Sky,0.964,1
+photo_159,A-Clear Sky,C-Thin White Clouds,0.655,1
+photo_160,A-Clear Sky,D-Thick White Clouds,0.445,1
+photo_161,A-Clear Sky,D-Thick White Clouds,0.395,1
+photo_162,B-Patterned Clouds,B-Patterned Clouds,0.397,1
+photo_163,B-Patterned Clouds,B-Patterned Clouds,0.407,1
+photo_164,A-Clear Sky,A-Clear Sky,0.995,1
+photo_165,A-Clear Sky,A-Clear Sky,0.994,1
+photo_166,A-Clear Sky,A-Clear Sky,0.977,1
+photo_167,A-Clear Sky,A-Clear Sky,0.949,1
+photo_168,A-Clear Sky,A-Clear Sky,0.984,1
+photo_169,A-Clear Sky,A-Clear Sky,0.992,1
+photo_170,A-Clear Sky,A-Clear Sky,0.931,1
+photo_171,A-Clear Sky,A-Clear Sky,0.998,1
+photo_172,A-Clear Sky,A-Clear Sky,0.856,1
+photo_173,A-Clear Sky,A-Clear Sky,0.813,1
+photo_174,A-Clear Sky,A-Clear Sky,0.835,1
+photo_175,A-Clear Sky,A-Clear Sky,0.991,1
+photo_176,A-Clear Sky,A-Clear Sky,0.996,1
+photo_177,A-Clear Sky,A-Clear Sky,0.994,1
+photo_178,A-Clear Sky,A-Clear Sky,0.999,1
+photo_179,A-Clear Sky,A-Clear Sky,0.997,1
+photo_180,D-Thick White Clouds,F-Veil Clouds,0.71,2
+photo_181,D-Thick White Clouds,F-Veil Clouds,0.719,2
+photo_182,E-Thick Dark Clouds,F-Veil Clouds,0.681,2
+photo_183,E-Thick Dark Clouds,F-Veil Clouds,0.608,2
+photo_184,F-Veil Clouds,E-Thick Dark Clouds,0.435,2
+photo_185,F-Veil Clouds,E-Thick Dark Clouds,0.412,2
+photo_186,F-Veil Clouds,D-Thick White Clouds,0.402,2
+photo_187,F-Veil Clouds,E-Thick Dark Clouds,0.652,2
+photo_188,F-Veil Clouds,E-Thick Dark Clouds,0.584,2
+photo_191,D-Thick White Clouds,D-Thick White Clouds,0.608,2
+photo_192,D-Thick White Clouds,D-Thick White Clouds,0.742,2
+photo_193,D-Thick White Clouds,E-Thick Dark Clouds,0.54,2
+photo_194,D-Thick White Clouds,F-Veil Clouds,0.972,2
+photo_195,A-Clear Sky,A-Clear Sky,0.997,2
+photo_196,A-Clear Sky,A-Clear Sky,0.998,2
+photo_197,F-Veil Clouds,F-Veil Clouds,0.674,3
+photo_198,F-Veil Clouds,F-Veil Clouds,0.978,3
+photo_199,F-Veil Clouds,F-Veil Clouds,0.973,3
+photo_200,A-Clear Sky,A-Clear Sky,0.619,3
+photo_201,A-Clear Sky,F-Veil Clouds,0.535,3
+photo_202,F-Veil Clouds,F-Veil Clouds,0.996,3
+photo_205,A-Clear Sky,A-Clear Sky,0.85,4
+photo_206,D-Thick White Clouds,A-Clear Sky,0.456,4
+photo_207,F-Veil Clouds,F-Veil Clouds,0.73,4
+photo_208,F-Veil Clouds,F-Veil Clouds,0.791,4
+photo_209,F-Veil Clouds,F-Veil Clouds,0.707,4
+photo_210,E-Thick Dark Clouds,E-Thick Dark Clouds,0.999,4
+photo_211,E-Thick Dark Clouds,E-Thick Dark Clouds,0.909,4
+photo_212,A-Clear Sky,A-Clear Sky,0.764,4
+photo_213,F-Veil Clouds,F-Veil Clouds,0.369,4
+photo_215,A-Clear Sky,A-Clear Sky,0.739,4
+photo_216,A-Clear Sky,A-Clear Sky,0.586,4
+photo_217,F-Veil Clouds,E-Thick Dark Clouds,0.499,4
+photo_218,F-Veil Clouds,E-Thick Dark Clouds,0.517,4
+photo_219,B-Patterned Clouds,E-Thick Dark Clouds,0.96,4
+photo_220,B-Patterned Clouds,E-Thick Dark Clouds,0.659,4
+photo_221,B-Patterned Clouds,E-Thick Dark Clouds,0.553,4
+photo_222,F-Veil Clouds,E-Thick Dark Clouds,0.688,4
+photo_223,C-Thin White Clouds,B-Patterned Clouds,0.544,4
+photo_224,C-Thin White Clouds,C-Thin White Clouds,0.323,4
+photo_225,C-Thin White Clouds,B-Patterned Clouds,0.369,4
+photo_226,C-Thin White Clouds,B-Patterned Clouds,0.375,4
+photo_227,C-Thin White Clouds,E-Thick Dark Clouds,0.506,4
+photo_228,D-Thick White Clouds,E-Thick Dark Clouds,0.844,3
+photo_229,D-Thick White Clouds,E-Thick Dark Clouds,0.945,3
+photo_230,D-Thick White Clouds,E-Thick Dark Clouds,0.914,3
+photo_231,D-Thick White Clouds,E-Thick Dark Clouds,0.409,3
+photo_232,D-Thick White Clouds,E-Thick Dark Clouds,0.536,3
+photo_233,D-Thick White Clouds,E-Thick Dark Clouds,0.872,3
+photo_234,D-Thick White Clouds,E-Thick Dark Clouds,0.558,3
+photo_235,D-Thick White Clouds,E-Thick Dark Clouds,0.799,3
+photo_236,D-Thick White Clouds,E-Thick Dark Clouds,0.916,3
+photo_237,D-Thick White Clouds,E-Thick Dark Clouds,0.814,3
+photo_238,F-Veil Clouds,F-Veil Clouds,0.934,2
+photo_239,F-Veil Clouds,F-Veil Clouds,0.982,2
+photo_240,F-Veil Clouds,F-Veil Clouds,0.948,2
+photo_241,F-Veil Clouds,F-Veil Clouds,0.776,2
+photo_242,A-Clear Sky,F-Veil Clouds,0.475,5
+photo_243,A-Clear Sky,F-Veil Clouds,0.514,5
+photo_244,A-Clear Sky,F-Veil Clouds,0.934,5
+photo_245,A-Clear Sky,A-Clear Sky,0.62,5
+photo_246,A-Clear Sky,A-Clear Sky,0.712,5
+photo_247,A-Clear Sky,A-Clear Sky,0.868,5
+photo_248,A-Clear Sky,A-Clear Sky,0.726,5
+photo_249,A-Clear Sky,A-Clear Sky,0.978,5
+photo_250,A-Clear Sky,A-Clear Sky,0.626,5
+photo_251,A-Clear Sky,A-Clear Sky,0.925,5
+photo_252,F-Veil Clouds,F-Veil Clouds,0.736,5
+photo_253,F-Veil Clouds,F-Veil Clouds,0.444,5
+photo_254,F-Veil Clouds,F-Veil Clouds,0.474,5
+photo_255,F-Veil Clouds,E-Thick Dark Clouds,0.488,5
+photo_256,F-Veil Clouds,F-Veil Clouds,0.58,5
+photo_257,F-Veil Clouds,F-Veil Clouds,0.831,5
+photo_258,F-Veil Clouds,F-Veil Clouds,0.732,5
+photo_259,F-Veil Clouds,F-Veil Clouds,0.919,5
+photo_260,F-Veil Clouds,F-Veil Clouds,0.613,5
+photo_261,F-Veil Clouds,F-Veil Clouds,0.77,5
+photo_262,E-Thick Dark Clouds,E-Thick Dark Clouds,0.902,3
+photo_263,E-Thick Dark Clouds,E-Thick Dark Clouds,0.907,3
+photo_264,E-Thick Dark Clouds,E-Thick Dark Clouds,0.825,3
+photo_265,E-Thick Dark Clouds,E-Thick Dark Clouds,0.862,3
+photo_266,E-Thick Dark Clouds,E-Thick Dark Clouds,0.981,3
+photo_267,E-Thick Dark Clouds,E-Thick Dark Clouds,0.955,3
+photo_268,E-Thick Dark Clouds,E-Thick Dark Clouds,0.825,3
+photo_269,E-Thick Dark Clouds,E-Thick Dark Clouds,0.808,3
+photo_270,E-Thick Dark Clouds,E-Thick Dark Clouds,0.803,3
+photo_271,E-Thick Dark Clouds,E-Thick Dark Clouds,0.678,3
+photo_272,E-Thick Dark Clouds,E-Thick Dark Clouds,0.823,3
+photo_273,E-Thick Dark Clouds,E-Thick Dark Clouds,0.921,3
+photo_274,E-Thick Dark Clouds,E-Thick Dark Clouds,0.905,3
+photo_275,E-Thick Dark Clouds,E-Thick Dark Clouds,0.984,3
+photo_276,E-Thick Dark Clouds,E-Thick Dark Clouds,0.992,3
+photo_277,E-Thick Dark Clouds,E-Thick Dark Clouds,0.986,3
+photo_279,E-Thick Dark Clouds,B-Patterned Clouds,0.468,3
+photo_282,E-Thick Dark Clouds,B-Patterned Clouds,0.515,3
+photo_283,E-Thick Dark Clouds,B-Patterned Clouds,0.417,3
+photo_284,E-Thick Dark Clouds,B-Patterned Clouds,0.526,3
+photo_285,E-Thick Dark Clouds,B-Patterned Clouds,0.499,3
+photo_286,E-Thick Dark Clouds,F-Veil Clouds,0.516,3
+photo_287,E-Thick Dark Clouds,F-Veil Clouds,0.319,3
+photo_288,E-Thick Dark Clouds,F-Veil Clouds,0.394,3
+photo_289,A-Clear Sky,A-Clear Sky,0.985,3
+photo_290,A-Clear Sky,A-Clear Sky,0.822,3
+photo_291,A-Clear Sky,A-Clear Sky,0.874,3
+photo_292,C-Thin White Clouds,A-Clear Sky,0.845,3
+photo_293,C-Thin White Clouds,A-Clear Sky,0.922,3
+photo_294,A-Clear Sky,A-Clear Sky,0.83,3
+photo_295,F-Veil Clouds,F-Veil Clouds,0.889,1
+photo_296,F-Veil Clouds,F-Veil Clouds,0.56,1
+photo_297,E-Thick Dark Clouds,E-Thick Dark Clouds,0.989,4
+photo_298,E-Thick Dark Clouds,E-Thick Dark Clouds,0.989,4
+photo_299,E-Thick Dark Clouds,E-Thick Dark Clouds,0.997,4
+photo_300,E-Thick Dark Clouds,E-Thick Dark Clouds,0.997,4
+photo_301,E-Thick Dark Clouds,E-Thick Dark Clouds,0.998,4
+photo_302,E-Thick Dark Clouds,E-Thick Dark Clouds,0.994,4
+photo_303,E-Thick Dark Clouds,E-Thick Dark Clouds,0.975,4
+photo_304,E-Thick Dark Clouds,D-Thick White Clouds,0.656,4
+photo_305,E-Thick Dark Clouds,D-Thick White Clouds,0.554,4
+photo_310,E-Thick Dark Clouds,E-Thick Dark Clouds,0.868,4
+photo_311,E-Thick Dark Clouds,E-Thick Dark Clouds,0.975,4
+photo_312,E-Thick Dark Clouds,E-Thick Dark Clouds,0.606,4
+photo_313,E-Thick Dark Clouds,E-Thick Dark Clouds,0.593,4
+photo_314,E-Thick Dark Clouds,E-Thick Dark Clouds,0.643,4
+photo_315,E-Thick Dark Clouds,E-Thick Dark Clouds,0.9,4
+photo_316,E-Thick Dark Clouds,E-Thick Dark Clouds,0.762,4
+photo_317,E-Thick Dark Clouds,E-Thick Dark Clouds,0.965,5
+photo_318,E-Thick Dark Clouds,E-Thick Dark Clouds,0.816,5
+photo_319,E-Thick Dark Clouds,E-Thick Dark Clouds,0.441,5
+photo_320,F-Veil Clouds,F-Veil Clouds,0.965,4
+photo_321,F-Veil Clouds,F-Veil Clouds,0.892,4
+photo_322,F-Veil Clouds,F-Veil Clouds,0.99,4
+photo_323,B-Patterned Clouds,A-Clear Sky,0.744,2
+photo_324,B-Patterned Clouds,A-Clear Sky,0.73,2
+photo_325,B-Patterned Clouds,A-Clear Sky,0.581,2
+photo_326,B-Patterned Clouds,A-Clear Sky,0.502,2
+photo_327,B-Patterned Clouds,A-Clear Sky,0.735,2
+photo_328,F-Veil Clouds,F-Veil Clouds,0.571,2
+photo_329,A-Clear Sky,F-Veil Clouds,0.501,2
+photo_330,A-Clear Sky,A-Clear Sky,0.599,2
+photo_331,A-Clear Sky,A-Clear Sky,0.655,2
+photo_332,A-Clear Sky,A-Clear Sky,0.529,2
+photo_333,A-Clear Sky,A-Clear Sky,0.518,2
+photo_334,A-Clear Sky,A-Clear Sky,0.654,2
+photo_335,A-Clear Sky,A-Clear Sky,0.768,2
