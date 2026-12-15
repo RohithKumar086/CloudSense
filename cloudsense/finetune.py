@@ -81,13 +81,13 @@ def finetune_once(base, train_sets, dev, epochs, lr, batch_size, n_classes, seed
 
 
 def run(own, base=None, imvn=None, folds=5, epochs=6, lr=1e-4, replay=5000, batch_size=32, seed=42, out="runs/finetune",
-        registry_dir="runs", device=None):
+        registry_dir="runs", device=None, config="config.yaml"):
     dev = pick_device(device)
     reg = ModelRegistry(registry_dir)
     base = base or reg.get("classifier")
     _, ck = load_checkpoint(base, "cpu")
     classes, size = ck["classes"], ck["img_size"]
-    cfg_data = load_config()["data"]
+    cfg_data = load_config(config)["data"]
     imvn = imvn or (reg.entry("classifier") or {}).get("data") or cfg_data["dir"]
 
     own = Path(own)
@@ -185,6 +185,7 @@ def run(own, base=None, imvn=None, folds=5, epochs=6, lr=1e-4, replay=5000, batc
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--config", default="config.yaml")
     ap.add_argument("--own", required=True, help="folder with images/ and labels.csv")
     ap.add_argument("--base", default=None, help="classifier to start from (default: registered)")
     ap.add_argument("--imvn", default=None, help="Cloud-ImVN folder (default: the one the classifier was trained on)")
@@ -193,9 +194,11 @@ def main():
     ap.add_argument("--lr", type=float, default=1e-4)
     ap.add_argument("--replay", type=int, default=5000,
                     help="Cloud-ImVN training images mixed into each fine-tune (default: all of them; 300 forgets more)")
-    ap.add_argument("--out", default="runs/finetune")
+    ap.add_argument("--out", default=None, help="default: <registry dir>/finetune")
     a = ap.parse_args()
-    run(a.own, a.base, a.imvn, a.folds, a.epochs, a.lr, a.replay, out=a.out)
+    reg_dir = load_config(a.config)["registry"]["dir"]
+    run(a.own, a.base, a.imvn, a.folds, a.epochs, a.lr, a.replay, out=a.out or f"{reg_dir}/finetune",
+        registry_dir=reg_dir, config=a.config)
 
 
 if __name__ == "__main__":

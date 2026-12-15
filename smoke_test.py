@@ -53,5 +53,23 @@ run("InferenceService: model_info()", "cloudsense.predict", *c, str(img), "--inf
 run("make synthetic time-lapse", "cloudsense.synthetic", "timelapse", "--out", str(seq), "--n-seq", "4", "--frames", "40", "--size", "96")
 run("Module C: train build-up LSTM", "cloudsense.buildup", *c, "train", "--data", str(seq))
 run("Module C: build-up prediction", "cloudsense.buildup", *c, "predict", "--frames", str(seq / "seq_000"))
+# own photos: crop to sky, then fine-tune (synthetic stand-ins for a phone gallery)
+own_src, own = TMP / "gallery", TMP / "own"
+own_src.mkdir()
+for i, f in enumerate(sorted(d.rglob("*.jpg"))[::3]):
+    shutil.copy(f, own_src / f"IMG2024100{1 + i % 5}18{i:02d}00.jpg")
+run("crop own photos to sky", "cloudsense.preprocess", "--src", str(own_src), "--out", str(own))
+import csv  # noqa: E402
+rows = list(csv.DictReader(open(own / "crops.csv")))
+classes = sorted(p.name for p in d.iterdir() if p.is_dir())
+with open(own / "labels.csv", "w", newline="") as fh:
+    w = csv.writer(fh)
+    w.writerow(["name", "taken", "label"])
+    for r in rows:
+        if (own / "images" / f"{r['name']}.jpg").exists():
+            day = r["source"][3:11]
+            w.writerow([r["name"], f"{day[:4]}-{day[4:6]}-{day[6:]} 18:00", classes[int(r["name"][-3:]) % len(classes)]])
+run("fine-tune on own photos (cross-validated by day)", "cloudsense.finetune", *c, "--own", str(own), "--folds", "3",
+    "--epochs", "1", "--replay", "40")
 run("model registry", "cloudsense.registry", "--dir", str(RUNS))
 print("\nALL STEPS PASSED  (results are in smoke_out/ - safe to delete)")
