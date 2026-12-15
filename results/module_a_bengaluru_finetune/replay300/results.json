@@ -1,0 +1,71 @@
+{
+  "n_photos": 315,
+  "n_days": 33,
+  "folds": 5,
+  "epochs": 6,
+  "lr": 0.0001,
+  "replay": 300,
+  "before": {
+    "own": {
+      "acc": 0.43174603174603177,
+      "macro_f1": 0.2850183448838158
+    },
+    "cloud_imvn_test": {
+      "acc": 0.9830508474576272,
+      "macro_f1": 0.9829505255710532
+    }
+  },
+  "after_cv": {
+    "own": {
+      "acc": 0.5904761904761905,
+      "macro_f1": 0.4268624369652712
+    },
+    "cloud_imvn_test": {
+      "acc": 0.9667796610169492,
+      "macro_f1": 0.9665839009266834
+    }
+  },
+  "final_model_cloud_imvn_test": {
+    "acc": 0.9491525423728814,
+    "macro_f1": 0.9483980905758127
+  },
+  "final_registered": false,
+  "per_class": [
+    {
+      "index": "A-Clear Sky",
+      "photos": 68,
+      "F1 before": 0.2,
+      "F1 after": 0.79
+    },
+    {
+      "index": "B-Patterned Clouds",
+      "photos": 8,
+      "F1 before": 0.0,
+      "F1 after": 0.0
+    },
+    {
+      "index": "C-Thin White Clouds",
+      "photos": 19,
+      "F1 before": 0.33,
+      "F1 after": 0.37
+    },
+    {
+      "index": "D-Thick White Clouds",
+      "photos": 25,
+      "F1 before": 0.14,
+      "F1 after": 0.15
+    },
+    {
+      "index": "E-Thick Dark Clouds",
+      "photos": 97,
+      "F1 before": 0.59,
+      "F1 after": 0.69
+    },
+    {
+      "index": "F-Veil Clouds",
+      "photos": 98,
+      "F1 before": 0.45,
+      "F1 after": 0.56
+    }
+  ]
+}

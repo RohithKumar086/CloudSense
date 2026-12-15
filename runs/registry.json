@@ -1,13 +1,14 @@
 {
   "classifier": {
-    "checkpoint": "runs/mobilenetv2/best.pt",
-    "registered": "2026-12-14 21:18:13",
+    "checkpoint": "runs/mobilenetv2_bengaluru/best.pt",
+    "registered": "2026-12-15 11:48:47",
     "metrics": {
-      "test_acc": 0.9830508474576272,
-      "test_macro_f1": 0.9829505255710532
+      "test_acc": 0.9864406779661017,
+      "test_macro_f1": 0.9864216404594032,
+      "own_cv_acc": 0.6603174603174603
     },
     "arch": "mobilenetv2_100",
-    "data": "data/Cloud-ImVN"
+    "data": "data/Cloud-ImVN + data/bengaluru"
   },
   "segmenter": {
     "checkpoint": "runs/unet/best.pt",

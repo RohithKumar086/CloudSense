@@ -80,7 +80,7 @@ def finetune_once(base, train_sets, dev, epochs, lr, batch_size, n_classes, seed
     return model.eval(), ck
 
 
-def run(own, base=None, imvn=None, folds=5, epochs=6, lr=1e-4, replay=300, batch_size=32, seed=42, out="runs/finetune",
+def run(own, base=None, imvn=None, folds=5, epochs=6, lr=1e-4, replay=5000, batch_size=32, seed=42, out="runs/finetune",
         registry_dir="runs", device=None):
     dev = pick_device(device)
     reg = ModelRegistry(registry_dir)
@@ -191,7 +191,8 @@ def main():
     ap.add_argument("--folds", type=int, default=5)
     ap.add_argument("--epochs", type=int, default=6)
     ap.add_argument("--lr", type=float, default=1e-4)
-    ap.add_argument("--replay", type=int, default=300, help="Cloud-ImVN training images mixed into each fine-tune")
+    ap.add_argument("--replay", type=int, default=5000,
+                    help="Cloud-ImVN training images mixed into each fine-tune (default: all of them; 300 forgets more)")
     ap.add_argument("--out", default="runs/finetune")
     a = ap.parse_args()
     run(a.own, a.base, a.imvn, a.folds, a.epochs, a.lr, a.replay, out=a.out)
