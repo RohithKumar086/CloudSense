@@ -273,20 +273,30 @@ What to take from it:
   (`results/figures/unet_vs_colour_on_ordinary_photos.png`). SWIMSEG contains no ground, so the U-Net never learnt
   it. Use sky-only photos (camera pointed up, or crop to the sky).
 
-### Module D - CNN vs ViT
+### Module D - CNN vs ViT (as on the slides)
 
-ViT-Small's pretrained weights are only on huggingface.co, which the training workspace could not reach, so the
-pretrained comparison still has to be run on your machine: `python -m cloudsense.compare`. A fair like-for-like
-comparison was run with **both models from scratch** (same split, 128 px, 15 epochs):
+Both with ImageNet weights, 3x224x224, dropout 0.3, class-weighted loss, 15 epochs, **identical** Cloud-ImVN split.
+`results/module_d_cnn_vs_vit_pretrained_224/`
 
-| model | test acc (95% CI) | macro-F1 | params | CPU ms/img |
-|---|---|---|---|---|
-| MobileNetV2 | **91.9%** (88.5-94.9) | 0.918 | 2.2M | 8 |
-| ViT-Small/16 | 85.4% (81.4-89.5) | 0.855 | 21.6M | 27 |
+| model | Cloud-ImVN test acc (95% CI) | macro-F1 | own Bengaluru photos acc (95% CI) | params | file | CPU ms/img | train (CPU) |
+|---|---|---|---|---|---|---|---|
+| MobileNetV2 | 98.3% (96.6-99.7) | 0.983 | 43.2% (37.8-48.6) | 2.2M | 9 MB | 18 | 28 min |
+| ViT-Small/16 | **99.3%** (98.3-100) | **0.993** | **54.3%** (48.6-59.7) | 21.7M | 87 MB | 70 | 62 min |
 
-McNemar p = 0.003, so the gap is real at this test size. Without pretraining that is expected: ViTs depend on
-pretraining far more than CNNs. Pretraining lifted MobileNetV2 from 91.9% to 98.3%.
-`results/module_d_cnn_vs_vit_scratch_128px/`
+(Own photos = the 315 labelled Bengaluru photos, neither model fine-tuned on them.)
+
+What to take from it:
+- **On Cloud-ImVN they are comparable.** The ViT was right on 4 images the CNN missed and the CNN on 1 the ViT
+  missed (McNemar p = 0.375) - not distinguishable from chance with 295 test images.
+- **On real Bengaluru photos the ViT generalises clearly better:** 54.3% vs 43.2%; it was right on 56 photos the CNN
+  missed, the CNN on 21 the ViT missed (McNemar p = 0.0001). It is better on thick dark (F1 0.72 vs 0.59), veil
+  (0.57 vs 0.45) and clear sky (0.32 vs 0.20).
+- **The price:** 10x the parameters, 10x the file size and about 4x slower per image on CPU.
+- Pretraining matters far more for the ViT: from scratch at 128 px it reached only 85.4% (vs 91.9% for MobileNetV2,
+  `results/module_d_cnn_vs_vit_scratch_128px/`); pretrained it is the best model.
+- The app keeps MobileNetV2 as its default (fast, and fine-tuned on the Bengaluru photos, where it reaches 66.0%).
+  The ViT is not in the repo (87 MB); train it with `python -m cloudsense.compare --models mobilenetv2 vit-small`
+  and pick "ViT-Small (D)" in the app sidebar. Fine-tuning the ViT on the Bengaluru photos is the obvious next step.
 
 ### Own Bengaluru photos (held-out set, Slide 6) and fine-tuning
 
@@ -341,7 +351,6 @@ Implemented and tested end to end on synthetic time-lapses only. No real numbers
   directions, so they are not a time-lapse. Record a fixed-camera Bengaluru sky time-lapse, train it, and compare its
   score with the two baselines it prints ("always steady" and "extend the recent trend"). If it doesn't beat them,
   say so. Its labels mean "will coverage rise?", not "will it rain?".
-- **Module D's pretrained ViT run is still to do** on your machine (see above). Report it next to MobileNetV2's 98.3%.
 - **Module B counts ground as cloud** on photos with a horizon (SWIMSEG has no ground). Use sky-only photos.
 - The U-Net was trained for 10 epochs, not 40, because of CPU time. More epochs on a GPU may help a little.
 - The Bengaluru labels were proposed by eye and still need your check; the 66% depends on them.

@@ -20,5 +20,15 @@
     },
     "arch": "unet",
     "data": "data/SWIMSEG"
+  },
+  "vit": {
+    "checkpoint": "runs/vit-small/best.pt",
+    "registered": "2026-12-15 14:48:43",
+    "metrics": {
+      "test_acc": 0.9932203389830508,
+      "test_macro_f1": 0.9931607518073683
+    },
+    "arch": "vit_small_patch16_224",
+    "data": "data/Cloud-ImVN"
   }
 }
