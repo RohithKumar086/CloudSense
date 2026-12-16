@@ -24,3 +24,4 @@ runs/vit_bengaluru/*
 smoke_out/
 weights/
 runs_*/
+logs/

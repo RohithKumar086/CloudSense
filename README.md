@@ -37,6 +37,25 @@ Offline training:   dataset store -> train A-D, evaluate, keep the best -> Model
 All settings live in `config.yaml`; any command-line flag overrides it. Every training script records its best
 checkpoint in `runs/registry.json`, and `InferenceService` loads models from there, so the app needs no paths.
 
+## Quick start: the dashboard
+
+**Windows:** double-click **`CloudSense.bat`**. The first time, it creates the Python environment and installs
+everything (a few minutes); after that it opens straight away. **macOS / Linux:** `./run_dashboard.sh`.
+Or, inside an activated environment: `streamlit run dashboard.py`.
+
+The dashboard opens in your browser at http://localhost:8501:
+
+| page | what it does |
+|---|---|
+| **Overview** | which models are trained and registered, which datasets are in place, headline results |
+| **Predict** | one photo (type, coverage, oktas, Grad-CAM, hint), many photos at once (table + CSV download), or a time-lapse |
+| **Train & evaluate** | every pipeline step as a button - install check, dataset cleaning, sky-cropping your own photos, Modules A+D, B, fine-tuning on the Bengaluru photos, C - with a live log; a step is greyed out until its data is in place |
+| **Results** | the reports and figures in `results/` |
+| **Bengaluru labels** | browse the photos by class and fix a label from a drop-down; saving keeps a backup of `labels.csv` |
+
+Training jobs run in the background (logs in `logs/jobs/`), so you can keep using the other pages. The simple
+single-photo demo is still `streamlit run app.py`.
+
 ## 1. Set up on your own machine (Windows / PowerShell)
 
 You need Python 3.10 or newer and Git. Run everything from the project folder, in the VS Code terminal or PowerShell.
@@ -390,6 +409,8 @@ Implemented and tested end to end on synthetic time-lapses only. No real numbers
 
 ```
 config.yaml                 all settings
+dashboard.py                control panel for the whole project (Streamlit)
+CloudSense.bat / run_dashboard.sh   double-click launchers
 app.py                      DemoApp (Streamlit)
 cloudsense/
   inference.py              InferenceService, Preprocessor, TypeClassifier, CoverageEstimator, BuildUpTracker, HintLookup

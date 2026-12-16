@@ -57,11 +57,11 @@ with tab1:
         with st.spinner("Looking at the sky..."):
             r = app.run(img)
         cols = st.columns(3 if r["gradcam"] is not None else 2)
-        cols[0].image(img, caption="Your photo", use_container_width=True)
+        cols[0].image(img, caption="Your photo", width="stretch")
         cols[1].image(r["overlay"], caption=f"Cloud pixels in red ({'U-Net' if r['coverage_method'] == 'unet' else 'colour threshold'})",
-                      use_container_width=True)
+                      width="stretch")
         if r["gradcam"] is not None:
-            cols[2].image(r["gradcam"], caption="Grad-CAM: where the model looked", use_container_width=True)
+            cols[2].image(r["gradcam"], caption="Grad-CAM: where the model looked", width="stretch")
         m1, m2 = st.columns(2)
         m1.metric("Cloud coverage", f"{r['coverage_percent']}%")
         m2.metric("Oktas", f"{r['oktas']} / 8")
