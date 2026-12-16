@@ -4,7 +4,8 @@ __pycache__/
 .DS_Store
 
 # datasets and training output stay local (copy summary files into results/ if you want them in git)
-data/
+data/*
+!data/bengaluru/
 raw/
 runs/*
 !runs/registry.json

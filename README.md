@@ -362,34 +362,11 @@ What to take from it:
   `runs/vit_bengaluru/best.pt` (87 MB). The original Cloud-ImVN-only MobileNetV2 is still at `runs/mobilenetv2/best.pt`.
 - Patterned (13 photos), thin white (17) and thick white (31) are too rare in the photos to learn well; thin white
   even got worse. More examples of these are the main thing that would help. Accuracy varies a lot by day.
-- The photos themselves are not in the repo (they are your gallery); per-photo results are in
+- The cropped photos and their labels are in `data/bengaluru/` (see its README); per-photo results are in
   `results/module_a_bengaluru_finetune/per_photo.csv` (runs with the first-pass labels are in `first_pass_labels/`).
 
 To redo it after correcting labels: edit `data/bengaluru/labels.csv` (column `label`; use `exclude` to drop a photo)
 and run `python -m cloudsense.finetune --own data/bengaluru --replay 5000`.
-
-### CCSN - 11 cloud types (a harder second benchmark)
-
-The Kaggle version of CCSN: 2,323 labelled training photos (2,309 after `prepare`: 8 duplicates and 3 pairs filed
-under two classes removed) and 220 unlabelled test photos. Same recipe as Modules A and D: ImageNet weights,
-224x224, dropout 0.3, class-weighted loss, 15 epochs, group-aware split of the training photos
-(1,649 train / 330 val / 330 test). `results/ccsn_11_classes/`
-
-| model | held-out test acc (95% CI) | macro-F1 | Kaggle test, 220 photos | without the 6 leaked |
-|---|---|---|---|---|
-| MobileNetV2 | 48.5% (43.0-53.6) | 0.471 | 49.5% | 48.1% |
-| ViT-Small/16 | 52.7% (47.6-58.2) | 0.507 | 50.5% | 49.5% |
-| **ensemble (both, TTA)** | - | - | **51.4%** | **50.0%** |
-
-- The two are **comparable** (McNemar p = 0.161 on the held-out test).
-- CCSN is far harder than Cloud-ImVN (98%): 11 look-alike types from photos all over the world. Easiest: contrail
-  (F1 0.85-0.90), stratocumulus and cumulonimbus; hardest: altocumulus vs cirrocumulus and stratus.
-- The 220 Kaggle test photos were scored against their real CCSN labels, which were never used for training. 6 of
-  them are exact copies of training photos (a leak in the Kaggle data), so both numbers are given.
-- `results/ccsn_11_classes/submission.csv` is the ensemble's Kaggle submission:
-  `python -m cloudsense.predict_folder --images test --ckpt runs_ccsn/mobilenetv2/best.pt runs_ccsn/vit-small/best.pt --template submission.csv --out submission.csv`
-- These models are trained on 70% of the training photos (the rest is for validation and testing); retraining on all
-  of them would likely add a little for a real submission.
 
 ### Module C - LSTM
 
@@ -430,7 +407,6 @@ cloudsense/
   preprocess.py             crop own photos to the sky
   finetune.py               fine-tune on own photos, cross-validated by day
   ensemble.py               average cross-validated runs
-  predict_folder.py         predict a whole folder to CSV (e.g. a Kaggle submission)
   synthetic.py              fake skies for tests
 smoke_test.py               end-to-end install check
 results/                    reports and figures from the runs in section 6
