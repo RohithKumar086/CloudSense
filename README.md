@@ -152,6 +152,22 @@ python -m cloudsense.registry
 - Slow? Add `--img-size 160 --batch-size 16`, or lower `epochs` in `config.yaml`.
 - To train on CCSN instead: `python -m cloudsense.compare --data data/CCSN --runs runs_ccsn`.
 
+## Download results as an A4 PDF report
+
+Every analysed photo can be saved as a printable A4 PDF: in the app and in the dashboard's Predict page click
+**Download PDF report (A4)**; on the dashboard's "Many photos" tab one PDF holds all of them. From the command line
+add `--pdf report.pdf`. The report has:
+
+- a summary table (when there are several photos)
+- for each photo: the photo, the cloud-coverage map and the Grad-CAM heat map; the sky category and cloud type by name
+  with their top-3 probabilities, coverage % and oktas, and the hint
+- "How the model got this": every step with the settings actually used (resize and normalise, which models and
+  whether mirror TTA was on, U-Net or colour threshold, the 0.5 cloud threshold, Grad-CAM layer)
+- the models' measured accuracy and the limitations
+
+It is built by `cloudsense/report.py` (reportlab); in Python: `make_report([(name, pil_image, result)], service)`
+returns the PDF bytes.
+
 ## 4. Use the model from the command line
 
 ```powershell
@@ -159,6 +175,7 @@ python -m cloudsense.predict photo.jpg                  # cloud type, coverage %
 python -m cloudsense.predict photo.jpg --out-dir outputs   # also saves photo_coverage.png + photo_gradcam.png
 python -m cloudsense.predict photo.jpg --backend vit    # use the ViT (Module D) instead of MobileNetV2
 python -m cloudsense.predict photo.jpg --info           # which models are loaded (model_info())
+python -m cloudsense.predict a.jpg b.jpg c.jpg --pdf report.pdf   # A4 PDF report of all three photos
 python -m cloudsense.gradcam photo.jpg --ckpt runs/mobilenetv2/best.pt --out-dir outputs
 python -m cloudsense.buildup predict --frames data/seqs/day1   # building / steady / clearing
 ```
@@ -467,6 +484,7 @@ cloudsense/
   models.py                 MobileNetV2 / ViT-Small via timm, checkpoints
   train.py                  Module A (and the ViT for D)
   compare.py                Module D report: same split, 95% CI, McNemar test
+  report.py                 A4 PDF report of results and the steps the models took
   segmentation.py           Module B U-Net
   coverage.py               coverage % / oktas, colour-threshold fallback, validation
   buildup.py                Module C LSTM

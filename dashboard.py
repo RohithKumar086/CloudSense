@@ -156,20 +156,29 @@ elif page == "Predict":
                 st.markdown("**Cloud type by name** (CCSN, 11 types - about 50% accurate, a suggestion)")
                 for name, p in r["genus"]:
                     st.progress(min(p, 1.0), text=f"{name}  {p:.0%}")
+            from cloudsense.report import make_report
+            st.download_button("Download PDF report (A4)", make_report([(up.name, img, r)], svc),
+                               f"CloudSense_{Path(up.name).stem}.pdf", "application/pdf")
 
     with tab2:
         ups = st.file_uploader("Several photos", type=["jpg", "jpeg", "png"], accept_multiple_files=True, key="many")
         if ups and st.button("Analyse all"):
-            out, bar = [], st.progress(0.0)
+            out, items, bar = [], [], st.progress(0.0)
             for i, f in enumerate(ups):
-                r = svc.predict_image(Image.open(f), explain=False)
+                img = Image.open(f).convert("RGB")
+                r = svc.predict_image(img)
+                items.append((f.name, img, r))
                 out.append({"photo": f.name, "sky category": r["types"][0][0], "confidence": round(r["types"][0][1], 3),
                             "cloud type (CCSN)": r["genus"][0][0] if r.get("genus") else "",
                             "second guess": r["types"][1][0], "coverage %": r["coverage_percent"], "oktas": r["oktas"]})
                 bar.progress((i + 1) / len(ups))
             df = pd.DataFrame(out)
             st.dataframe(df, hide_index=True, width="stretch")
-            st.download_button("Download CSV", df.to_csv(index=False), "cloudsense_predictions.csv", "text/csv")
+            from cloudsense.report import make_report
+            c1, c2 = st.columns(2)
+            c1.download_button("Download CSV", df.to_csv(index=False), "cloudsense_predictions.csv", "text/csv")
+            c2.download_button("Download PDF report (A4, all photos)", make_report(items, svc),
+                               "CloudSense_report.pdf", "application/pdf")
 
     with tab3:
         frames = st.file_uploader("8 or more frames, in time order (by file name)", type=["jpg", "jpeg", "png"],

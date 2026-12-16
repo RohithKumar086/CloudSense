@@ -74,12 +74,15 @@ with tab1:
                 st.progress(min(p, 1.0), text=f"{name}  {p:.0%}")
             if r["hint"]:
                 st.info(r["hint"])
-        if r.get("genus"):
-            st.markdown("**Cloud type by name** (CCSN, 11 types - about 50% accurate, so treat it as a suggestion)")
-            for name, p in r["genus"]:
-                st.progress(min(p, 1.0), text=f"{name}  {p:.0%}")
+            if r.get("genus"):
+                st.markdown("**Cloud type by name** (CCSN, 11 types - about 50% accurate, so treat it as a suggestion)")
+                for name, p in r["genus"]:
+                    st.progress(min(p, 1.0), text=f"{name}  {p:.0%}")
         else:
             st.warning("No trained classifier found - showing coverage only. Train one first (see README).")
+        from cloudsense.report import make_report
+        st.download_button("Download PDF report (A4)", make_report([(up.name, img, r)], app.service),
+                           f"CloudSense_{Path(up.name).stem}.pdf", "application/pdf")
 
 with tab2:
     st.write("Upload the last several frames of a time-lapse, evenly spaced in time (named so they sort in order).")
