@@ -1,3 +1,6 @@
+# CPU-only PyTorch (much smaller; works on Windows, macOS, Linux and Streamlit Cloud).
+# For an NVIDIA GPU, install the CUDA build from pytorch.org instead.
+--extra-index-url https://download.pytorch.org/whl/cpu
 torch
 torchvision
 timm

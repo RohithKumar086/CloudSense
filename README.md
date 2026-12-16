@@ -56,6 +56,19 @@ The dashboard opens in your browser at http://localhost:8501:
 Training jobs run in the background (logs in `logs/jobs/`), so you can keep using the other pages. The simple
 single-photo demo is still `streamlit run app.py`.
 
+## Deploy online (Streamlit Community Cloud, free)
+
+1. Go to https://share.streamlit.io and sign in with GitHub.
+2. **Create app** -> repository `RohithKumar086/CloudSense`, branch `main`, main file `app.py`
+   (the photo demo; the dashboard's training buttons need the datasets and are meant for your own machine).
+3. Under **Advanced settings** pick Python 3.11 or 3.12, then **Deploy**. The first build takes 5-10 minutes; you get
+   a public link like `https://<name>.streamlit.app`.
+
+Notes: `requirements.txt` installs CPU-only PyTorch, which the free server needs. The app (both classifiers, U-Net,
+CCSN names) uses about 1.3 GB of memory. If it ever says "over its resource limits", set `inference.backend: cnn` in
+`config.yaml` (MobileNetV2 alone, 98.3% on Cloud-ImVN) and push. Free apps go to sleep when unused and wake up on
+the next visit (about a minute).
+
 ## 1. Set up on your own machine (Windows / PowerShell)
 
 You need Python 3.10 or newer and Git. Run everything from the project folder, in the VS Code terminal or PowerShell.
