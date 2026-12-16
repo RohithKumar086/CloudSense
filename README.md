@@ -387,15 +387,49 @@ What to take from it:
 To redo it after correcting labels: edit `data/bengaluru/labels.csv` (column `label`; use `exclude` to drop a photo)
 and run `python -m cloudsense.finetune --own data/bengaluru --replay 5000`.
 
-### Module C - LSTM
+### CCSN - 11 cloud types (a harder second benchmark)
 
-Implemented and tested end to end on synthetic time-lapses only. No real numbers yet: it needs your own time-lapse
-(SWIMSEG is not a time-lapse - at most 5 shots of one view per day).
+The Kaggle version of CCSN: 2,323 labelled training photos (2,309 after `prepare`: 8 duplicates and 3 pairs filed
+under two classes removed) and 220 unlabelled test photos. Same recipe as Modules A and D: ImageNet weights,
+224x224, dropout 0.3, class-weighted loss, 15 epochs, group-aware split of the training photos
+(1,649 train / 330 val / 330 test). `results/ccsn_11_classes/`
+
+| model | held-out test acc (95% CI) | macro-F1 | Kaggle test, 220 photos | without the 6 leaked |
+|---|---|---|---|---|
+| MobileNetV2 | 48.5% (43.0-53.6) | 0.471 | 49.5% | 48.1% |
+| ViT-Small/16 | 52.7% (47.6-58.2) | 0.507 | 50.5% | 49.5% |
+| **ensemble (both, TTA)** | - | - | **51.4%** | **50.0%** |
+
+- The two are **comparable** (McNemar p = 0.161 on the held-out test).
+- CCSN is far harder than Cloud-ImVN (98%): 11 look-alike types from photos all over the world. Easiest: contrail
+  (F1 0.85-0.90), stratocumulus and cumulonimbus; hardest: altocumulus vs cirrocumulus and stratus.
+- The 220 Kaggle test photos were scored against their real CCSN labels, which were never used for training. 6 of
+  them are exact copies of training photos (a leak in the Kaggle data), so both numbers are given.
+- `results/ccsn_11_classes/submission.csv` is the ensemble's Kaggle submission:
+  `python -m cloudsense.predict_folder --images test --ckpt runs_ccsn/mobilenetv2/best.pt runs_ccsn/vit-small/best.pt --template submission.csv --out submission.csv`
+- These models are trained on 70% of the training photos (the rest is for validation and testing); retraining on all
+  of them would likely add a little for a real submission.
+- **In the app:** every photo gets the 6-class sky category (the main result) **and** the cloud type by name from
+  these two CCSN models (e.g. "Nimbostratus (Ns)"), shown as a suggestion because it is right about half the time.
+  When the main model says clear sky, the app shows "No cloud" instead, because CCSN has no clear-sky class.
+  Both files are in the repo: `runs/ccsn_mobilenetv2/best.pt`, `runs/ccsn_vit/best.pt`.
+
+### Module C - LSTM (skipped in this release)
+
+The build-up model is fully implemented as on Slide 9 (8 frames x 1281-d -> Linear(1281, 128) -> 2-layer LSTM,
+hidden 128 -> building / steady / clearing) and passes the end-to-end test on synthetic time-lapses, but it has
+**not been trained on real data**: it needs fixed-camera time-lapse sequences, and none are available yet (the
+Bengaluru gallery photos are handheld and point in different directions; SWIMSEG has at most 5 shots of a view per
+day). It is skipped in this release; the app's time-lapse tab says so. To add it later: record a time-lapse with a
+fixed phone (1 photo every 30 s, 1-2 h, several days), then `python -m cloudsense.buildup frames ...` and
+`python -m cloudsense.buildup train --data data/seqs`.
 
 ## 7. Things to be upfront about in your report
 
-- **Module C has only seen synthetic time-lapses.** The gallery photos are handheld bursts pointing in different
-  directions, so they are not a time-lapse. Record a fixed-camera Bengaluru sky time-lapse, train it, and compare its
+- **Coverage on evening photos is unreliable.** The U-Net learnt from SWIMSEG's daytime skies, so a plain grey or
+  orange dusk sky can read as close to 100% cloud even when the 6-class model correctly says "clear sky".
+- **Module C is skipped in this release** (implemented, not trained on real data - see above). If you add it, record a
+  fixed-camera Bengaluru sky time-lapse, train it, and compare its
   score with the two baselines it prints ("always steady" and "extend the recent trend"). If it doesn't beat them,
   say so. Its labels mean "will coverage rise?", not "will it rain?".
 - **Module B counts ground as cloud** on photos with a horizon (SWIMSEG has no ground). Use sky-only photos.
@@ -428,6 +462,7 @@ cloudsense/
   preprocess.py             crop own photos to the sky
   finetune.py               fine-tune on own photos, cross-validated by day
   ensemble.py               average cross-validated runs
+  predict_folder.py         predict a whole folder to CSV (e.g. a Kaggle submission)
   synthetic.py              fake skies for tests
 smoke_test.py               end-to-end install check
 results/                    reports and figures from the runs in section 6

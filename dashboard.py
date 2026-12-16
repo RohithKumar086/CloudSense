@@ -98,8 +98,10 @@ if page == "Overview":
     st.caption("Cloud type, sky coverage and cloud build-up from ground-level sky photos.")
     st.subheader("Models")
     rows = []
-    for role, module, what in [("classifier", "A", "cloud type - MobileNetV2"), ("vit", "D", "cloud type - ViT-Small"),
-                               ("segmenter", "B", "sky coverage - U-Net"), ("buildup", "C", "build-up - LSTM")]:
+    for role, module, what in [("classifier", "A", "sky category (6) - MobileNetV2"), ("vit", "D", "sky category (6) - ViT-Small"),
+                               ("genus_cnn", "A", "cloud type by name (CCSN 11) - MobileNetV2"),
+                               ("genus_vit", "D", "cloud type by name (CCSN 11) - ViT-Small"),
+                               ("segmenter", "B", "sky coverage - U-Net"), ("buildup", "C", "build-up - LSTM (skipped)")]:
         e = reg.entry(role)
         ok = bool(reg.get(role))
         m = (e or {}).get("metrics", {})
@@ -116,7 +118,8 @@ if page == "Overview":
                  hide_index=True, width="stretch")
 
     st.subheader("Headline results")
-    c = st.columns(4)
+    c = st.columns(5)
+    c[4].metric("CCSN, 11 cloud types", "51.4%", help="Kaggle test photos, MobileNetV2 + ViT-Small")
     c[0].metric("Cloud-ImVN test accuracy", "98.3%", help="Ensemble of MobileNetV2 + ViT-Small")
     c[1].metric("Bengaluru photos", "69.4%", "+22.8 vs no fine-tuning", help="Cross-validated by day")
     c[2].metric("Coverage within ±2 oktas", "93.1%", help="U-Net on SWIMSEG test days")
@@ -129,7 +132,7 @@ elif page == "Predict":
     backend = st.radio("Cloud-type model", ["ensemble", "cnn", "vit"], horizontal=True,
                        format_func=lambda b: {"ensemble": "Both (best)", "cnn": "MobileNetV2 (fast)", "vit": "ViT-Small"}[b])
     svc = service(backend)
-    tab1, tab2, tab3 = st.tabs(["One photo", "Many photos", "Time-lapse"])
+    tab1, tab2, tab3 = st.tabs(["One photo", "Many photos", "Time-lapse (Module C, skipped)"])
 
     with tab1:
         up = st.file_uploader("Sky photo", type=["jpg", "jpeg", "png"], key="one")
@@ -149,6 +152,10 @@ elif page == "Predict":
             m[2].metric("Oktas", f"{r['oktas']} / 8")
             if r["hint"]:
                 st.info(r["hint"])
+            if r.get("genus"):
+                st.markdown("**Cloud type by name** (CCSN, 11 types - about 50% accurate, a suggestion)")
+                for name, p in r["genus"]:
+                    st.progress(min(p, 1.0), text=f"{name}  {p:.0%}")
 
     with tab2:
         ups = st.file_uploader("Several photos", type=["jpg", "jpeg", "png"], accept_multiple_files=True, key="many")
@@ -156,7 +163,8 @@ elif page == "Predict":
             out, bar = [], st.progress(0.0)
             for i, f in enumerate(ups):
                 r = svc.predict_image(Image.open(f), explain=False)
-                out.append({"photo": f.name, "cloud type": r["types"][0][0], "confidence": round(r["types"][0][1], 3),
+                out.append({"photo": f.name, "sky category": r["types"][0][0], "confidence": round(r["types"][0][1], 3),
+                            "cloud type (CCSN)": r["genus"][0][0] if r.get("genus") else "",
                             "second guess": r["types"][1][0], "coverage %": r["coverage_percent"], "oktas": r["oktas"]})
                 bar.progress((i + 1) / len(ups))
             df = pd.DataFrame(out)
@@ -232,7 +240,8 @@ elif page == "Train & evaluate":
                                                    "runs/mobilenetv2/best.pt", "--epochs", "10", "--tta", "--no-final",
                                                    "--out", "runs/ft_mnv2_e10"],
          needs=["data/bengaluru/labels.csv", "runs/mobilenetv2/best.pt", cfg["data"]["dir"]])
-    step("Module C: build-up LSTM", "Needs time-lapse frames in data/seqs/<day>/ (one folder per sequence).",
+    step("Module C: build-up LSTM (skipped in this release)", "Code is ready; needs fixed-camera time-lapse frames in "
+         "data/seqs/<day>/ (one folder per sequence).",
          ["-m", "cloudsense.buildup", "train", "--data", "data/seqs"], needs=["data/seqs"])
 
     st.subheader("Logs")

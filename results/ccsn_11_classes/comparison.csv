@@ -1,0 +1,3 @@
+model,test_acc,ci95_lo,ci95_hi,macro_f1,params_M,size_MB,cpu_ms_per_img,train_min
+mobilenetv2_100,0.4848,0.4303,0.5364,0.4705,2.238,9.1766,19.687,33.0849
+vit_small_patch16_224,0.5273,0.4758,0.5818,0.5067,21.6699,86.7266,59.2053,71.645

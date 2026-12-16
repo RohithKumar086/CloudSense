@@ -167,7 +167,7 @@ class InferenceService:
     """Routes a request to the right modules and collects their outputs. Models are loaded once."""
 
     def __init__(self, config="config.yaml", device=None, classifier=None, segmenter=None, buildup=None,
-                 backend=None, fisheye=False, vit=None):
+                 backend=None, fisheye=False, vit=None, genus=True):
         """Explicit checkpoint paths override the registry.
         backend: 'cnn' (Module A, MobileNetV2), 'vit' (Module D, ViT-Small) or 'ensemble' (both, probabilities averaged).
         An ensemble falls back to the CNN alone when no ViT is registered."""
@@ -193,6 +193,9 @@ class InferenceService:
             raise ValueError("ensemble members have different classes")
         # the Grad-CAM / display model: the CNN when there is one
         self.type_classifier = self.members[0] if self.members else None
+        # cloud genus by name (CCSN, 11 types) - optional, shown next to the 6 sky categories
+        self.genus_members = [TypeClassifier(p, self.device) for p in (self.registry.get(r) for r in ("genus_cnn", "genus_vit"))
+                              if p] if genus else []
         seg_path = segmenter or self.registry.get("segmenter")
         self.coverage_estimator = CoverageEstimator(self.registry.load("segmenter", seg_path, self.device) if seg_path else None,
                                                     fisheye)
@@ -222,6 +225,7 @@ class InferenceService:
             "coverage": {"method": self.coverage_estimator.method,
                          "checkpoint": self.registry.get("segmenter") if self.coverage_estimator.segmenter else None},
             "buildup": self._bu_path if self._bu_path and Path(self._bu_path).exists() else None,
+            "genus": [m.checkpoint for m in self.genus_members] or None,
         }
 
     def predict_image(self, photo, topk=3, explain=True):
@@ -229,7 +233,8 @@ class InferenceService:
         mask, sky, rgb = self.coverage_estimator.segment(img)
         pct = self.coverage_estimator.coverage(mask, sky)
         res = {"coverage_percent": pct, "oktas": to_oktas(pct / 100), "coverage_method": self.coverage_estimator.method,
-               "overlay": overlay(rgb, mask), "types": None, "hint": None, "gradcam": None, "backend": None}
+               "overlay": overlay(rgb, mask), "types": None, "hint": None, "gradcam": None, "backend": None,
+               "genus": None}
         tc = self.type_classifier
         if tc is not None:
             x = Preprocessor.to_tensor(img, tc.img_size).to(self.device)
@@ -240,6 +245,14 @@ class InferenceService:
             res["hint"] = self.hints.hint(res["types"][0][0])
             if explain:
                 res["gradcam"] = self.explainer.explain(tc.model, x, int(order[0]), image=img)
+        clear = bool(res["types"]) and HintLookup.canon(res["types"][0][0]) == "clear"
+        if self.genus_members and clear:
+            res["genus"] = [("No cloud (clear sky)", res["types"][0][1])]   # CCSN has no clear-sky class
+        elif self.genus_members:
+            g = self.genus_members[0]
+            gp = np.mean([m.classify(Preprocessor.to_tensor(img, m.img_size), self.tta)[0] for m in self.genus_members], axis=0)
+            res["genus"] = [(f"{HintLookup.ABBR.get(g.classes[i].lower(), g.classes[i]).capitalize()} ({g.classes[i]})",
+                             round(float(gp[i]), 4)) for i in np.argsort(-gp)[:topk]]
         return res
 
     analyze = predict_image  # older name

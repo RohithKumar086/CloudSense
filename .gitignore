@@ -21,6 +21,12 @@ runs/mobilenetv2_bengaluru/*
 !runs/vit_bengaluru/
 runs/vit_bengaluru/*
 !runs/vit_bengaluru/best.pt
+!runs/ccsn_mobilenetv2/
+runs/ccsn_mobilenetv2/*
+!runs/ccsn_mobilenetv2/best.pt
+!runs/ccsn_vit/
+runs/ccsn_vit/*
+!runs/ccsn_vit/best.pt
 smoke_out/
 weights/
 runs_*/

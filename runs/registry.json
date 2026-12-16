@@ -29,5 +29,25 @@
     },
     "arch": "vit_small_patch16_224",
     "data": "data/Cloud-ImVN + data/bengaluru"
+  },
+  "genus_cnn": {
+    "checkpoint": "runs/ccsn_mobilenetv2/best.pt",
+    "registered": "2026-12-17 00:25:27",
+    "metrics": {
+      "test_acc": 0.48484848484848486,
+      "test_macro_f1": 0.47051886419587247
+    },
+    "arch": "mobilenetv2_100",
+    "data": "data/CCSN_kaggle (11 cloud genera)"
+  },
+  "genus_vit": {
+    "checkpoint": "runs/ccsn_vit/best.pt",
+    "registered": "2026-12-17 00:25:27",
+    "metrics": {
+      "test_acc": 0.5272727272727272,
+      "test_macro_f1": 0.5067481037415849
+    },
+    "arch": "vit_small_patch16_224",
+    "data": "data/CCSN_kaggle (11 cloud genera)"
   }
 }

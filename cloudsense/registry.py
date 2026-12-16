@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pandas as pd
 
-ROLES = ("classifier", "vit", "segmenter", "buildup")
+ROLES = ("classifier", "vit", "segmenter", "buildup", "genus_cnn", "genus_vit")
 
 
 class ModelRegistry:
@@ -46,7 +46,7 @@ class ModelRegistry:
         path = checkpoint or self.get(name)
         if not path:
             raise FileNotFoundError(f"no model registered as '{name}' in {self.path}")
-        if name in ("classifier", "vit"):
+        if name in ("classifier", "vit", "genus_cnn", "genus_vit"):
             from .inference import TypeClassifier
             return TypeClassifier(path, device)
         if name == "segmenter":

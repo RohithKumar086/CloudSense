@@ -74,6 +74,10 @@ with tab1:
                 st.progress(min(p, 1.0), text=f"{name}  {p:.0%}")
             if r["hint"]:
                 st.info(r["hint"])
+        if r.get("genus"):
+            st.markdown("**Cloud type by name** (CCSN, 11 types - about 50% accurate, so treat it as a suggestion)")
+            for name, p in r["genus"]:
+                st.progress(min(p, 1.0), text=f"{name}  {p:.0%}")
         else:
             st.warning("No trained classifier found - showing coverage only. Train one first (see README).")
 
