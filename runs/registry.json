@@ -1,11 +1,10 @@
 {
   "classifier": {
     "checkpoint": "runs/mobilenetv2_bengaluru/best.pt",
-    "registered": "2026-12-15 20:31:08",
+    "registered": "2026-12-16 15:33:33",
     "metrics": {
-      "test_acc": 0.976271186440678,
-      "test_macro_f1": 0.9760703656794988,
-      "own_cv_acc": 0.63125
+      "test_acc": 0.9830508474576272,
+      "test_macro_f1": 0.9829505255710531
     },
     "arch": "mobilenetv2_100",
     "data": "data/Cloud-ImVN + data/bengaluru"
@@ -22,13 +21,13 @@
     "data": "data/SWIMSEG"
   },
   "vit": {
-    "checkpoint": "runs/vit-small/best.pt",
-    "registered": "2026-12-15 14:48:43",
+    "checkpoint": "runs/vit_bengaluru/best.pt",
+    "registered": "2026-12-16 16:10:29",
     "metrics": {
-      "test_acc": 0.9932203389830508,
-      "test_macro_f1": 0.9931607518073683
+      "test_acc": 0.98,
+      "ensemble_test_acc": 0.983
     },
     "arch": "vit_small_patch16_224",
-    "data": "data/Cloud-ImVN"
+    "data": "data/Cloud-ImVN + data/bengaluru"
   }
 }

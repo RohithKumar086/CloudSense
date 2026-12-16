@@ -34,8 +34,8 @@ def get_app(config, backend, clf, seg, bu, fisheye):
 
 with st.sidebar:
     config = st.text_input("Config file", "config.yaml")
-    backend = st.radio("Cloud-type model", ["cnn", "vit"], horizontal=True,
-                       format_func=lambda b: "MobileNetV2 (A)" if b == "cnn" else "ViT-Small (D)")
+    backend = st.radio("Cloud-type model", ["ensemble", "cnn", "vit"], horizontal=True,
+                       format_func=lambda b: {"ensemble": "Both (best)", "cnn": "MobileNetV2 (A)", "vit": "ViT-Small (D)"}[b])
     st.caption("Leave the paths empty to use the models in runs/registry.json.")
     clf = st.text_input("Classifier checkpoint (Module A)", "")
     seg = st.text_input("U-Net checkpoint (Module B)", "")
@@ -44,7 +44,7 @@ with st.sidebar:
     app = get_app(config, backend, clf, seg, bu, fisheye)
     info = app.service.model_info()
     tc = info["type_classifier"]
-    st.write(f"{'✅' if tc else '⚪'} type: {tc['arch'] if tc else 'not trained yet'}")
+    st.write(f"{'✅' if tc else '⚪'} type: {tc['backend'] if tc else 'not trained yet'}")
     st.write(f"{'✅' if info['coverage']['checkpoint'] else '⚪'} coverage: {info['coverage']['method']}")
     st.write(f"{'✅' if info['buildup'] else '⚪'} build-up: {'ready' if info['buildup'] else 'not trained yet'}")
 

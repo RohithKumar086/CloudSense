@@ -15,7 +15,7 @@ DEFAULTS = {
                      "val_frac": 0.15, "test_frac": 0.15, "group_by": "date"},
     "buildup": {"win": 8, "horizon": 4, "delta": 0.10, "proj_dim": 128, "hidden": 128, "num_layers": 2,
                 "dropout": 0.2, "epochs": 80, "lr": 3e-3, "val_frac": 0.3},
-    "inference": {"backend": "cnn"},
+    "inference": {"backend": "ensemble", "tta": True},
     "gradcam": {"alpha": 0.45},
     "registry": {"dir": "runs"},
 }

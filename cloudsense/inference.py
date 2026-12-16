@@ -61,8 +61,13 @@ class TypeClassifier:
         self.checkpoint = str(ckpt)
 
     @torch.no_grad()
-    def classify(self, x):
-        return torch.softmax(self.model(x.to(self.device)), 1).cpu().numpy()
+    def classify(self, x, tta=False):
+        """Class probabilities. tta=True averages the photo and its mirror image."""
+        x = x.to(self.device)
+        p = torch.softmax(self.model(x), 1)
+        if tta:
+            p = (p + torch.softmax(self.model(x.flip(-1)), 1)) / 2
+        return p.cpu().numpy()
 
     @torch.no_grad()
     def embed(self, x):
@@ -162,15 +167,32 @@ class InferenceService:
     """Routes a request to the right modules and collects their outputs. Models are loaded once."""
 
     def __init__(self, config="config.yaml", device=None, classifier=None, segmenter=None, buildup=None,
-                 backend=None, fisheye=False):
-        """Explicit checkpoint paths override the registry. backend: 'cnn' (Module A) or 'vit' (Module D)."""
+                 backend=None, fisheye=False, vit=None):
+        """Explicit checkpoint paths override the registry.
+        backend: 'cnn' (Module A, MobileNetV2), 'vit' (Module D, ViT-Small) or 'ensemble' (both, probabilities averaged).
+        An ensemble falls back to the CNN alone when no ViT is registered."""
         self.cfg = load_config(config)
+        inf = self.cfg.get("inference", {})
+        self.tta = bool(inf.get("tta", True))
         self.registry = ModelRegistry(self.cfg["registry"]["dir"])
         self.device = pick_device(device)
-        self.backend = (backend or self.cfg.get("inference", {}).get("backend", "cnn")).lower()
-        role = "vit" if self.backend == "vit" else "classifier"
-        clf_path = classifier or self.registry.get(role)
-        self.type_classifier = TypeClassifier(clf_path, self.device) if clf_path else None
+        self.backend = (backend or inf.get("backend", "cnn")).lower()
+        cnn_path = classifier or self.registry.get("classifier")
+        vit_path = vit or self.registry.get("vit")
+        self.members = []
+        if self.backend == "vit":
+            self.members = [TypeClassifier(vit_path or cnn_path, self.device)] if (vit_path or cnn_path) else []
+        else:
+            if cnn_path:
+                self.members.append(TypeClassifier(cnn_path, self.device))
+            if self.backend == "ensemble" and vit_path and Path(vit_path).exists():
+                self.members.append(TypeClassifier(vit_path, self.device))
+            if self.backend == "ensemble" and len(self.members) < 2:
+                print("[warn] ensemble needs both a classifier and a vit in the registry - using the CNN alone")
+        if len({tuple(m.classes) for m in self.members}) > 1:
+            raise ValueError("ensemble members have different classes")
+        # the Grad-CAM / display model: the CNN when there is one
+        self.type_classifier = self.members[0] if self.members else None
         seg_path = segmenter or self.registry.get("segmenter")
         self.coverage_estimator = CoverageEstimator(self.registry.load("segmenter", seg_path, self.device) if seg_path else None,
                                                     fisheye)
@@ -185,11 +207,18 @@ class InferenceService:
             self._tracker = BuildUpTracker(self._bu_path, self.device)
         return self._tracker
 
+    @property
+    def backend_name(self):
+        if len(self.members) > 1:
+            return "Ensemble (" + " + ".join(m.arch for m in self.members) + ")"
+        return self.members[0].backend if self.members else None
+
     def model_info(self):
         tc = self.type_classifier
         return {
-            "type_classifier": {"backend": tc.backend, "arch": tc.arch, "classes": tc.classes,
-                                "checkpoint": tc.checkpoint} if tc else None,
+            "type_classifier": {"backend": self.backend_name, "arch": " + ".join(m.arch for m in self.members),
+                                "classes": tc.classes, "tta": self.tta,
+                                "checkpoint": [m.checkpoint for m in self.members]} if tc else None,
             "coverage": {"method": self.coverage_estimator.method,
                          "checkpoint": self.registry.get("segmenter") if self.coverage_estimator.segmenter else None},
             "buildup": self._bu_path if self._bu_path and Path(self._bu_path).exists() else None,
@@ -204,10 +233,10 @@ class InferenceService:
         tc = self.type_classifier
         if tc is not None:
             x = Preprocessor.to_tensor(img, tc.img_size).to(self.device)
-            probs = tc.classify(x)[0]
+            probs = np.mean([m.classify(Preprocessor.to_tensor(img, m.img_size), self.tta)[0] for m in self.members], axis=0)
             order = np.argsort(-probs)[:topk]
             res["types"] = [(tc.classes[i], round(float(probs[i]), 4)) for i in order]
-            res["backend"] = tc.backend
+            res["backend"] = self.backend_name
             res["hint"] = self.hints.hint(res["types"][0][0])
             if explain:
                 res["gradcam"] = self.explainer.explain(tc.model, x, int(order[0]), image=img)

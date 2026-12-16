@@ -17,6 +17,9 @@ runs/unet/*
 !runs/mobilenetv2_bengaluru/
 runs/mobilenetv2_bengaluru/*
 !runs/mobilenetv2_bengaluru/best.pt
+!runs/vit_bengaluru/
+runs/vit_bengaluru/*
+!runs/vit_bengaluru/best.pt
 smoke_out/
 weights/
 runs_*/

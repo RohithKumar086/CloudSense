@@ -54,7 +54,8 @@ buildup:
 
 # InferenceService
 inference:
-  backend: cnn                 # cnn = Module A (MobileNetV2), vit = Module D (ViT-Small)
+  backend: ensemble            # cnn = Module A (MobileNetV2), vit = Module D (ViT-Small), ensemble = both averaged
+  tta: true                    # also average each photo with its mirror image
 
 # Explainability
 gradcam:

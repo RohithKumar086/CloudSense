@@ -95,6 +95,45 @@ def finetune_once(base, train_sets, dev, epochs, lr, batch_size, n_classes, seed
     return model.eval(), ck
 
 
+def train_final(own, base, epochs=6, lr=1e-4, replay=5000, batch_size=32, seed=42, registry_dir="runs", device=None,
+                config="config.yaml", final_dir=None, register=True, role=None):
+    """Only the final model on ALL labelled own photos (use after the cross-validation has been reported)."""
+    dev = pick_device(device)
+    reg = ModelRegistry(registry_dir)
+    _, ck = load_checkpoint(base, "cpu")
+    classes, size = ck["classes"], ck["img_size"]
+    cfg_data = load_config(config)["data"]
+    lab = pd.read_csv(Path(own) / "labels.csv", dtype=str)
+    lab = lab[lab["label"].isin(classes)].reset_index(drop=True)
+    paths = [Path(own) / "images" / f"{n}.jpg" for n in lab["name"]]
+    y = np.array([classes.index(c) for c in lab["label"]])
+    loaders, _, _ = make_loaders(cfg_data["dir"], size, batch_size, cfg_data["val_frac"], cfg_data["test_frac"],
+                                 cfg_data["seed"], 0, cfg_data["group_split"])
+    train_aug = Subset(type(loaders["train"].dataset.dataset)(cfg_data["dir"], transform=train_tf(size)),
+                       loaders["train"].dataset.indices)
+    rng = np.random.default_rng(seed)
+    replay_set = Subset(train_aug, rng.choice(len(train_aug), min(replay, len(train_aug)), replace=False))
+    base_model, _ = load_checkpoint(base, dev)
+    yi, pi = predict_loader(base_model, loaders["test"], dev)
+    before = scores(yi, pi, len(classes))
+    t0 = time.time()
+    model, _ = finetune_once(base, [LabelledImages(paths, y, train_tf(size)), replay_set], dev, epochs, lr, batch_size,
+                             len(classes), seed)
+    yi, pi = predict_loader(model, loaders["test"], dev)
+    after = scores(yi, pi, len(classes))
+    fdir = Path(final_dir or Path(registry_dir) / f"{ck['arch'].split('_')[0]}_bengaluru")
+    fdir.mkdir(parents=True, exist_ok=True)
+    save_checkpoint(fdir / "best.pt", model, ck["arch"], classes, size, dropout=ck.get("dropout", 0.0))
+    keep = register and after["acc"] >= before["acc"] - 0.01
+    print(f"final model on {len(y)} own photos, {epochs} epochs, {(time.time() - t0) / 60:.0f} min | Cloud-ImVN test acc "
+          f"{before['acc']:.3f} -> {after['acc']:.3f} | saved {fdir / 'best.pt'} | {'registered' if keep else 'NOT registered'}")
+    if keep:
+        reg.register(role or ("vit" if "vit" in ck["arch"] else "classifier"), fdir / "best.pt",
+                     {"test_acc": after["acc"], "test_macro_f1": after["macro_f1"]}, arch=ck["arch"],
+                     data=f"{cfg_data['dir']} + {own}")
+    return after
+
+
 def run(own, base=None, imvn=None, folds=5, epochs=6, lr=1e-4, replay=5000, batch_size=32, seed=42, out="runs/finetune",
         registry_dir="runs", device=None, config="config.yaml", tta=False, final=True, final_dir=None, register=True):
     dev = pick_device(device)
@@ -224,8 +263,14 @@ def main():
     ap.add_argument("--no-final", action="store_true", help="only the cross-validation, no final model")
     ap.add_argument("--final-dir", default=None, help="where to save the final model (default: runs/<arch>_bengaluru)")
     ap.add_argument("--no-register", action="store_true", help="do not register the final model")
+    ap.add_argument("--final-only", action="store_true", help="skip the cross-validation; only train the final model")
     a = ap.parse_args()
     reg_dir = load_config(a.config)["registry"]["dir"]
+    if a.final_only:
+        base = a.base or ModelRegistry(reg_dir).get("classifier")
+        train_final(a.own, base, a.epochs, a.lr, a.replay, registry_dir=reg_dir, config=a.config,
+                    final_dir=a.final_dir, register=not a.no_register)
+        return
     run(a.own, a.base, a.imvn, a.folds, a.epochs, a.lr, a.replay, out=a.out or f"{reg_dir}/finetune",
         registry_dir=reg_dir, config=a.config, tta=a.tta, final=not a.no_final, final_dir=a.final_dir,
         register=not a.no_register)

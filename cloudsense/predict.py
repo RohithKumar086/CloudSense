@@ -20,7 +20,8 @@ def main():
     ap.add_argument("--config", default="config.yaml")
     ap.add_argument("--ckpt", default=None, help="classifier checkpoint (default: registered)")
     ap.add_argument("--unet", default=None, help="U-Net checkpoint (default: registered)")
-    ap.add_argument("--backend", choices=["cnn", "vit"], default=None, help="Module A (cnn) or Module D (vit)")
+    ap.add_argument("--backend", choices=["cnn", "vit", "ensemble"], default=None,
+                    help="Module A (cnn), Module D (vit), or both averaged (ensemble, the default in config.yaml)")
     ap.add_argument("--fisheye", action="store_true")
     ap.add_argument("--info", action="store_true", help="print model_info() and exit")
     ap.add_argument("--out-dir", default=None, help="save coverage overlay + Grad-CAM images here")

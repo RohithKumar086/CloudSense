@@ -178,7 +178,8 @@ streamlit run app.py
 It opens in your browser at http://localhost:8501. Stop it with Ctrl+C in the terminal. Train at least Module A
 first (section 3), otherwise the app can only show coverage.
 
-- **Sidebar:** pick the cloud-type model (MobileNetV2 or ViT-Small), tick "Fisheye" for round all-sky camera images,
+- **Sidebar:** pick the cloud-type model - "Both (best)" is the ensemble of MobileNetV2 and ViT-Small, or use one of
+  them alone (MobileNetV2 is about 4x faster) - tick "Fisheye" for round all-sky camera images,
   and see which modules are ready (a green tick means trained and registered).
 - **Single photo tab:** upload a sky photo to get the photo, the coverage mask, the Grad-CAM heat map, coverage %,
   oktas, the top 3 cloud types with probabilities, and a hint.
@@ -294,9 +295,8 @@ What to take from it:
 - **The price:** 10x the parameters, 10x the file size and about 4x slower per image on CPU.
 - Pretraining matters far more for the ViT: from scratch at 128 px it reached only 85.4% (vs 91.9% for MobileNetV2,
   `results/module_d_cnn_vs_vit_scratch_128px/`); pretrained it is the best model.
-- The app keeps MobileNetV2 as its default (fast, and fine-tuned on the Bengaluru photos, where it reaches 63.1%).
-  The ViT is not in the repo (87 MB); train it with `python -m cloudsense.compare --models mobilenetv2 vit-small`
-  and pick "ViT-Small (D)" in the app sidebar. Fine-tuning the ViT on the Bengaluru photos is the obvious next step.
+- In practice the two work best **together**: the app's default is an ensemble of both, fine-tuned on the Bengaluru
+  photos (see the next section).
 
 ### Own Bengaluru photos (held-out set, Slide 6) and fine-tuning
 
@@ -314,7 +314,7 @@ class-weighted loss).
 |---|---|---|---|
 | before (Cloud-ImVN only) | 46.6% | 0.312 | 98.3% |
 | **after fine-tuning** (cross-validated) | **63.1%** | **0.442** | **98.1%** (mean of folds) |
-| final model on all 320 own photos (app default) | - | - | 97.6% |
+| final model on all 320 own photos | - | - | 97.6% |
 
 Per fold (each = 5-8 unseen days): 69.6%, 45.9%, 63.9%, 75.0%, 58.2%.
 
@@ -355,8 +355,11 @@ What to take from it:
   blue, so an evening clear sky (grey, orange) was read as veil or thick dark. Fine-tuning fixed most of that.
 - **Replay matters:** with the first-pass labels, replaying only 300 Cloud-ImVN images during fine-tuning cost 1.6
   points on Cloud-ImVN (98.3% -> 96.7%); replaying all of them cost nothing (`first_pass_labels/`).
-- The final model (`runs/mobilenetv2_bengaluru/best.pt`) is now the app's classifier. The original Cloud-ImVN-only
-  model is still at `runs/mobilenetv2/best.pt`.
+- **The app uses the ensemble** (`inference.backend: ensemble` in `config.yaml`): both models were retrained on all
+  320 photos (MobileNetV2 10 epochs, ViT-Small 6 epochs, full replay) and their probabilities, each averaged over the
+  photo and its mirror image, are averaged. On the Cloud-ImVN test split the final models score MobileNetV2 98.3% and
+  ViT-Small 98.0%, and **the ensemble of the two 98.3%** - the same as the original model. Both files are in the repo: `runs/mobilenetv2_bengaluru/best.pt` (9 MB) and
+  `runs/vit_bengaluru/best.pt` (87 MB). The original Cloud-ImVN-only MobileNetV2 is still at `runs/mobilenetv2/best.pt`.
 - Patterned (13 photos), thin white (17) and thick white (31) are too rare in the photos to learn well; thin white
   even got worse. More examples of these are the main thing that would help. Accuracy varies a lot by day.
 - The photos themselves are not in the repo (they are your gallery); per-photo results are in
